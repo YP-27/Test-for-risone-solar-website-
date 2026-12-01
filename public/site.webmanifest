@@ -1,0 +1,20 @@
+{
+  "name": "Riseion Solar",
+  "short_name": "Riseion Solar",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#123b70",
+  "icons": [
+    {
+      "src": "./assets/aistudio/favicon-192_ac30b54b.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/aistudio/favicon-512_ec9b5542.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

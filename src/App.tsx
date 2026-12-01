@@ -46,7 +46,35 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = route.lang;
-  }, [route.lang]);
+    const titles: Record<PageSlug, Record<Lang, string>> = {
+      home: {
+        gu: 'પાટણ અને ઉત્તર ગુજરાતમાં સોલાર પેનલ ઇન્સ્ટોલેશન | Riseion Solar',
+        en: 'Solar Panel Installation in Patan & North Gujarat (UGVCL) | Riseion Solar',
+        hi: 'पाटन और उत्तर गुजरात में सोलर पैनल इंस्टॉलेशन (UGVCL) | Riseion Solar',
+      },
+      'subsidy-patan': {
+        gu: 'પાટણ UGVCL સોલાર સબસિડી ગાઇડ 2026 | Riseion Solar',
+        en: 'Patan & North Gujarat UGVCL Solar Subsidy Guide 2026 | Riseion Solar',
+        hi: 'पाटन UGVCL सोलर सब्सिडी गाइड 2026 | Riseion Solar',
+      },
+      calculator: {
+        gu: 'સોલાર કેલ્ક્યુલેટર પાટણ | Riseion Solar',
+        en: 'Patan UGVCL Solar Calculator | Riseion Solar',
+        hi: 'सोलर कैलकुलेटर पाटन | Riseion Solar',
+      },
+      projects: {
+        gu: 'સોલાર પ્રોજેક્ટ્સ પાટણ અને ઉત્તર ગુજરાત | Riseion Solar',
+        en: 'Solar Installations in Patan & North Gujarat | Riseion Solar',
+        hi: 'पाटन और उत्तर गुजरात सोलर प्रोजेक्ट्स | Riseion Solar',
+      },
+      'privacy-policy': {
+        gu: 'પ્રાઇવસી પોલિસી | Riseion Solar પાટણ',
+        en: 'Privacy Policy | Riseion Solar Patan',
+        hi: 'प्राइवेसी पॉलिसी | Riseion Solar पाटन',
+      },
+    };
+    document.title = titles[route.page][route.lang];
+  }, [route.lang, route.page]);
 
   useEffect(() => {
     const onPopState = () => {

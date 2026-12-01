@@ -282,7 +282,7 @@ async function startServer() {
         const { lang, headHtml } = buildSeoHeadMarkup(getBaseUrl(req), req.path);
         template = template
           .replace('<html lang="gu">', `<html lang="${lang}">`)
-          .replace('<!--SSR_SEO_HEAD-->', headHtml);
+          .replace(/<!--SSR_SEO_HEAD_START-->[\s\S]*?<!--SSR_SEO_HEAD_END-->/, headHtml);
         const html = await vite.transformIndexHtml(url, template);
         res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(html);
       } catch (e) {
@@ -300,7 +300,7 @@ async function startServer() {
       const { lang, headHtml } = buildSeoHeadMarkup(getBaseUrl(req), req.path);
       template = template
         .replace('<html lang="gu">', `<html lang="${lang}">`)
-        .replace('<!--SSR_SEO_HEAD-->', headHtml);
+        .replace(/<!--SSR_SEO_HEAD_START-->[\s\S]*?<!--SSR_SEO_HEAD_END-->/, headHtml);
       res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(template);
     });
   }
