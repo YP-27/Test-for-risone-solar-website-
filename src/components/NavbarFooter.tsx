@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { SITE_CONFIG, getWhatsAppLink, type Lang } from '../config/siteConfig';
 import { UI_COPY, t } from '../content/translations';
 
-export type PageSlug = 'home' | 'subsidy-patan' | 'calculator' | 'projects' | 'privacy-policy' | 'seo-hub';
+export type PageSlug = 'home' | 'subsidy-patan' | 'calculator' | 'projects' | 'privacy-policy';
 
 interface LayoutProps {
   lang: Lang;
@@ -14,7 +14,6 @@ interface LayoutProps {
 
 export function buildPath(lang: Lang, page: PageSlug): string {
   const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
-  if (page === 'seo-hub') return `${base}/seo-hub`;
   if (page === 'home') return `${base}/${lang}`;
   return `${base}/${lang}/${page}`;
 }
@@ -24,6 +23,80 @@ const LANG_NAMES: Record<Lang, string> = {
   en: 'English',
   hi: 'हिन्दी',
 };
+
+const Globe3DEmoji: React.FC = () => (
+  <svg
+    viewBox="0 0 36 36"
+    width="20"
+    height="20"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <defs>
+      <radialGradient id="globe3dOcean" cx="32%" cy="28%" r="72%">
+        <stop offset="0%" stopColor="#6be3ff" />
+        <stop offset="45%" stopColor="#1e88e5" />
+        <stop offset="85%" stopColor="#123b70" />
+        <stop offset="100%" stopColor="#082042" />
+      </radialGradient>
+      <radialGradient id="globe3dLand" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stopColor="#8ef5b5" />
+        <stop offset="55%" stopColor="#26b874" />
+        <stop offset="100%" stopColor="#137246" />
+      </radialGradient>
+      <radialGradient id="globe3dGloss" cx="30%" cy="22%" r="48%">
+        <stop offset="0%" stopColor="#ffffff" stopOpacity="0.82" />
+        <stop offset="55%" stopColor="#ffffff" stopOpacity="0.16" />
+        <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+      </radialGradient>
+      <clipPath id="globe3dClip">
+        <circle cx="18" cy="18" r="15.5" />
+      </clipPath>
+    </defs>
+
+    {/* 3D Ocean Sphere */}
+    <circle cx="18" cy="18" r="15.5" fill="url(#globe3dOcean)" />
+
+    {/* Continents + Subtle 3D Grid */}
+    <g clipPath="url(#globe3dClip)">
+      <path
+        d="M8.5 7.5c2.4-1.8 6.4-2.2 8.7-.6 1.6 1.1 1.1 3.4-.3 4.6-1.3 1.1-3.3 1.4-3.7 3.1-.4 1.6 1.8 2.2 2.4 3.8.6 1.6-.6 4-2.3 5.2-1.8 1.2-4.2.5-5.2-1.4-1.2-2.2-1.9-5.5-1.5-8.4.3-2.5.4-5.1 1.9-6.3z"
+        fill="url(#globe3dLand)"
+      />
+      <path
+        d="M21.8 8.2c2.1-.6 4.7.1 6.4 1.7 1.9 1.8 3.2 4.8 2.7 7.6-.5 2.7-2.6 5.2-5.1 6-1.9.6-3.7-.7-4.1-2.6-.3-1.5.7-2.8.1-4.1-.7-1.5-2.9-1.7-3.4-3.3-.6-1.8 1.1-4.6 3.4-5.3z"
+        fill="url(#globe3dLand)"
+      />
+      <path
+        d="M17.5 24.8c2-.4 4.3.2 5.4 1.8.8 1.2.1 2.9-1.2 3.6-2.1 1.1-5.2 1.1-6.9-.4-1.3-1.2-.2-4.4 2.7-5z"
+        fill="url(#globe3dLand)"
+      />
+      <ellipse
+        cx="18"
+        cy="18"
+        rx="8.2"
+        ry="15.5"
+        fill="none"
+        stroke="#ffffff"
+        strokeOpacity="0.22"
+        strokeWidth="0.9"
+      />
+      <line
+        x1="2.5"
+        y1="18"
+        x2="33.5"
+        y2="18"
+        stroke="#ffffff"
+        strokeOpacity="0.22"
+        strokeWidth="0.9"
+      />
+    </g>
+
+    {/* 3D Specular Gloss + Rim */}
+    <ellipse cx="13.2" cy="11.4" rx="7.6" ry="5.4" transform="rotate(-24 13.2 11.4)" fill="url(#globe3dGloss)" />
+    <circle cx="18" cy="18" r="15.2" fill="none" stroke="#ffffff" strokeOpacity="0.28" strokeWidth="0.8" />
+  </svg>
+);
 
 export const SiteLayout: React.FC<LayoutProps> = ({
   lang,
@@ -57,7 +130,6 @@ export const SiteLayout: React.FC<LayoutProps> = ({
     { key: 'subsidy-patan', label: t(UI_COPY.nav.subsidy, lang), href: buildPath(lang, 'subsidy-patan') },
     { key: 'calculator', label: t(UI_COPY.nav.calculator, lang), href: buildPath(lang, 'calculator') },
     { key: 'projects', label: t(UI_COPY.nav.projects, lang), href: buildPath(lang, 'projects') },
-    { key: 'seo-hub', label: t(UI_COPY.nav.hub, lang), href: buildPath(lang, 'seo-hub') },
   ];
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -65,8 +137,6 @@ export const SiteLayout: React.FC<LayoutProps> = ({
     setLangMenuOpen(false);
     onNavigate(href);
   };
-
-  const langPageTarget: PageSlug = page === 'seo-hub' ? 'home' : page;
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -109,7 +179,7 @@ export const SiteLayout: React.FC<LayoutProps> = ({
               {lang === 'gu' ? 'સંપર્ક કરો' : lang === 'hi' ? 'संपर्क करें' : 'Contact Us'}
             </button>
 
-            {/* Exact Designer Language Dropdown wired to real SEO URLs (/gu, /en, /hi) */}
+            {/* Designer Language Dropdown with 3D Globe Emoji wired to real SEO URLs (/gu, /en, /hi) */}
             <div
               ref={switchRef}
               className={`language-switch${langMenuOpen ? ' is-open' : ''}`}
@@ -121,13 +191,15 @@ export const SiteLayout: React.FC<LayoutProps> = ({
                 aria-expanded={langMenuOpen}
                 onClick={() => setLangMenuOpen((prev) => !prev)}
               >
-                <span className="language-globe" aria-hidden="true">🌐</span>
+                <span className="language-globe" aria-hidden="true">
+                  <Globe3DEmoji />
+                </span>
                 <span className="language-current">{LANG_NAMES[lang]}</span>
                 <span className="language-chevron" aria-hidden="true" />
               </button>
               <div className="language-menu" role="menu" aria-label="Choose language">
                 {(['gu', 'en', 'hi'] as const).map((code) => {
-                  const targetHref = buildPath(code, langPageTarget);
+                  const targetHref = buildPath(code, page);
                   const selected = lang === code;
                   return (
                     <a
@@ -201,20 +273,26 @@ export const SiteLayout: React.FC<LayoutProps> = ({
 
           <div>
             <h3>{t(UI_COPY.footer.languages, lang)}</h3>
-            <a href={buildPath('gu', 'home')} onClick={(e) => handleLinkClick(e, buildPath('gu', 'home'))}>
-              ગુજરાતી વેબસાઇટ (/gu)
+            <a
+              href={buildPath('gu', page)}
+              hrefLang="gu-IN"
+              onClick={(e) => handleLinkClick(e, buildPath('gu', page))}
+            >
+              ગુજરાતી (Gujarati)
             </a>
-            <a href={buildPath('en', 'home')} onClick={(e) => handleLinkClick(e, buildPath('en', 'home'))}>
-              English Website (/en)
+            <a
+              href={buildPath('en', page)}
+              hrefLang="en-IN"
+              onClick={(e) => handleLinkClick(e, buildPath('en', page))}
+            >
+              English
             </a>
-            <a href={buildPath('hi', 'home')} onClick={(e) => handleLinkClick(e, buildPath('hi', 'home'))}>
-              हिन्दी वेबसाइट (/hi)
-            </a>
-            <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer">
-              XML Sitemap
-            </a>
-            <a href="/robots.txt" target="_blank" rel="noopener noreferrer">
-              robots.txt
+            <a
+              href={buildPath('hi', page)}
+              hrefLang="hi-IN"
+              onClick={(e) => handleLinkClick(e, buildPath('hi', page))}
+            >
+              हिन्दी (Hindi)
             </a>
           </div>
 

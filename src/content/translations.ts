@@ -6,7 +6,6 @@ export const UI_COPY = {
     subsidy: { gu: 'પાટણ સબસિડી', en: 'Patan Subsidy', hi: 'पाटन सब्सिडी' },
     calculator: { gu: 'કેલ્ક્યુલેટર', en: 'Calculator', hi: 'कैलकुलेटर' },
     projects: { gu: 'પ્રોજેક્ટ્સ', en: 'Projects', hi: 'प्रोजेक्ट्स' },
-    hub: { gu: 'SEO અને લીડ્સ', en: 'SEO & Leads', hi: 'SEO और लीड्स' },
     cta: { gu: 'મફત સાઇટ વિઝિટ', en: 'Free Site Visit', hi: 'मुफ्त साइट विज़िट' },
     privacy: { gu: 'પ્રાઇવસી પોલિસી', en: 'Privacy Policy', hi: 'प्राइवेसी पॉलिसी' },
   },
@@ -277,7 +276,7 @@ export const UI_COPY = {
       hi: 'पाटन और उत्तर गुजरात के घरों, दुकानों व फैक्ट्रियों के लिए रूफटॉप सोलर, UGVCL नेट मीटरिंग और सब्सिडी सहायता (Riseion Technologies का प्रभाग)।',
     },
     quickLinks: { gu: 'મહત્વની લિંક્સ', en: 'Quick Links', hi: 'त्वरित लिंक' },
-    languages: { gu: 'ભાષા પસંદ કરો (SEO URLs)', en: 'Languages (Crawlable URLs)', hi: 'भाषा चुनें (SEO URLs)' },
+    languages: { gu: 'ભાષાઓ', en: 'Languages', hi: 'भाषाएँ' },
     contact: { gu: 'સંપર્ક અને ઓફિસ', en: 'Contact & Patan Office', hi: 'संपर्क और पाटन ऑफिस' },
   },
 };

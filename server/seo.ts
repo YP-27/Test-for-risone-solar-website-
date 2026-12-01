@@ -1,5 +1,5 @@
 export type SupportedLang = 'gu' | 'en' | 'hi';
-export type PageKey = 'home' | 'subsidy-patan' | 'calculator' | 'projects' | 'privacy-policy' | 'seo-hub';
+export type PageKey = 'home' | 'subsidy-patan' | 'calculator' | 'projects' | 'privacy-policy';
 
 export interface RouteSeoMeta {
   lang: SupportedLang;
@@ -42,10 +42,6 @@ function escapeHtml(value: string): string {
 
 export function parseRouteInfo(pathname: string): { lang: SupportedLang; pageKey: PageKey; canonicalPath: string } {
   const clean = pathname.replace(/\/+$/, '') || '/';
-  if (clean === '/seo-hub' || clean === '/admin') {
-    return { lang: 'en', pageKey: 'seo-hub', canonicalPath: '/seo-hub' };
-  }
-
   const parts = clean.split('/').filter(Boolean);
   let lang: SupportedLang = 'gu';
   let rest = parts;
@@ -61,20 +57,13 @@ export function parseRouteInfo(pathname: string): { lang: SupportedLang; pageKey
   else if (slug === 'subsidy-patan') pageKey = 'subsidy-patan';
   else if (slug === 'projects' || slug === 'projects.html') pageKey = 'projects';
   else if (slug === 'privacy-policy') pageKey = 'privacy-policy';
-  else if (slug === 'seo-hub') return { lang: 'en', pageKey: 'seo-hub', canonicalPath: '/seo-hub' };
 
-  const canonicalPath =
-    pageKey === 'home'
-      ? lang === 'gu'
-        ? '/gu'
-        : `/${lang}`
-      : `/${lang}/${pageKey}`;
-
+  const canonicalPath = pageKey === 'home' ? `/${lang}` : `/${lang}/${pageKey}`;
   return { lang, pageKey, canonicalPath };
 }
 
 const META_TABLE: Record<
-  Exclude<PageKey, 'seo-hub'>,
+  PageKey,
   Record<SupportedLang, { title: string; description: string; pageName: string }>
 > = {
   home: {
@@ -182,20 +171,6 @@ const META_TABLE: Record<
 export function resolveRouteSeo(pathname: string): RouteSeoMeta {
   const { lang, pageKey, canonicalPath } = parseRouteInfo(pathname);
   const locale = lang === 'gu' ? 'gu_IN' : lang === 'hi' ? 'hi_IN' : 'en_IN';
-
-  if (pageKey === 'seo-hub') {
-    return {
-      lang: 'en',
-      locale: 'en_IN',
-      pageKey,
-      canonicalPath: '/seo-hub',
-      title: 'Lead Inbox & SEO/AEO/GEO Hub | Riseion Solar',
-      description: 'Internal enquiry database, CSV export, and Patan/Gujarat SEO/AEO/GEO audit console.',
-      robots: 'noindex, nofollow',
-      pageName: 'Lead Inbox & SEO Hub',
-    };
-  }
-
   const copy = META_TABLE[pageKey][lang];
   return {
     lang,
@@ -418,15 +393,12 @@ export function buildSeoHeadMarkup(baseUrl: string, pathname: string): { lang: S
   const ogImage = `${cleanBase}/assets/aistudio/og-image_e3ca4065.png`;
 
   const slugSuffix = meta.pageKey === 'home' ? '' : `/${meta.pageKey}`;
-  const hreflangTags =
-    meta.pageKey === 'seo-hub'
-      ? ''
-      : [
-          `<link rel="alternate" hreflang="gu-IN" href="${escapeHtml(cleanBase)}/gu${slugSuffix}" />`,
-          `<link rel="alternate" hreflang="en-IN" href="${escapeHtml(cleanBase)}/en${slugSuffix}" />`,
-          `<link rel="alternate" hreflang="hi-IN" href="${escapeHtml(cleanBase)}/hi${slugSuffix}" />`,
-          `<link rel="alternate" hreflang="x-default" href="${escapeHtml(cleanBase)}/gu${slugSuffix}" />`,
-        ].join('\n    ');
+  const hreflangTags = [
+    `<link rel="alternate" hreflang="gu-IN" href="${escapeHtml(cleanBase)}/gu${slugSuffix}" />`,
+    `<link rel="alternate" hreflang="en-IN" href="${escapeHtml(cleanBase)}/en${slugSuffix}" />`,
+    `<link rel="alternate" hreflang="hi-IN" href="${escapeHtml(cleanBase)}/hi${slugSuffix}" />`,
+    `<link rel="alternate" hreflang="x-default" href="${escapeHtml(cleanBase)}/gu${slugSuffix}" />`,
+  ].join('\n    ');
 
   const headHtml = [
     `<title>${escapeHtml(meta.title)}</title>`,
@@ -455,7 +427,7 @@ export function buildSeoHeadMarkup(baseUrl: string, pathname: string): { lang: S
 
 export function buildSitemapXml(baseUrl: string): string {
   const cleanBase = baseUrl.replace(/\/$/, '');
-  const lastmod = '2026-11-25';
+  const lastmod = '2026-11-30';
   const pages: Array<{ slug: string; priority: string; changefreq: string }> = [
     { slug: '', priority: '1.0', changefreq: 'weekly' },
     { slug: '/subsidy-patan', priority: '0.95', changefreq: 'weekly' },

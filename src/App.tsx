@@ -6,7 +6,6 @@ import { SubsidyGuidePage } from './pages/SubsidyGuidePage';
 import { CalculatorPage } from './pages/CalculatorPage';
 import { ProjectsPage } from './pages/ProjectsPage';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
-import { SeoHubPage } from './pages/SeoHubPage';
 import type { Lang } from './config/siteConfig';
 
 interface ParsedRoute {
@@ -21,10 +20,6 @@ function parseClientPath(pathname: string): ParsedRoute {
     stripped = stripped.slice(base.length) || '/';
   }
   const clean = stripped.replace(/\/+$/, '') || '/';
-  if (clean === '/seo-hub' || clean === '/admin') {
-    return { lang: 'en', page: 'seo-hub' };
-  }
-
   const parts = clean.split('/').filter(Boolean);
   let lang: Lang = 'gu';
   let rest = parts;
@@ -40,7 +35,6 @@ function parseClientPath(pathname: string): ParsedRoute {
   else if (slug === 'calculator' || slug === 'calculation.html') page = 'calculator';
   else if (slug === 'projects' || slug === 'projects.html') page = 'projects';
   else if (slug === 'privacy-policy') page = 'privacy-policy';
-  else if (slug === 'seo-hub') return { lang: 'en', page: 'seo-hub' };
 
   return { lang, page };
 }
@@ -95,7 +89,6 @@ export default function App() {
         <ProjectsPage lang={route.lang} onOpenEnquiry={openEnquiry} />
       )}
       {route.page === 'privacy-policy' && <PrivacyPolicyPage lang={route.lang} />}
-      {route.page === 'seo-hub' && <SeoHubPage />}
 
       <EnquiryModal
         open={enquiryOpen}

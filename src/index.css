@@ -92,7 +92,7 @@
 .logo small {
   display: block;
   font-family: 'DM Sans', 'Noto Sans Gujarati', 'Noto Sans Devanagari', sans-serif;
-  color: var(--green);
+  color: var(--orange);
   font-size: 12px;
   letter-spacing: 0.4px;
   font-weight: 800;
@@ -177,8 +177,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
+  width: 20px;
+  height: 20px;
   line-height: 1;
+  filter: drop-shadow(0 2px 3px rgba(18, 59, 112, 0.22));
 }
 
 .language-current {
@@ -1331,6 +1333,41 @@ html[lang="gu"] h1 {
 html[lang="gu"] .hero h1,
 html[lang="hi"] .hero h1 {
   font-size: clamp(32px, 4.8vw, 56px);
+}
+
+/* JUSTIFIED CONTENT PARAGRAPHS */
+.hero-text > p,
+.page-hero p,
+.section-heading p,
+.about-content p,
+.service-card p,
+.banner-content p,
+.process-card p,
+.feature-card p,
+.form-description,
+.form-note,
+.side-content p,
+.project-details p,
+.compact-solar-cta p,
+.review-card p,
+.faq-item p,
+.footer-about > p:first-of-type,
+.contact-form-description,
+main article p,
+main section p:not(.no-justify) {
+  text-align: justify;
+  text-justify: inter-word;
+}
+
+.stat-box p,
+.result-card p,
+.copyright,
+.faq-src {
+  text-align: center;
+}
+
+.faq-src {
+  text-align: left;
 }
 
 :focus-visible {
