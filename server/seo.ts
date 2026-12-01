@@ -68,81 +68,81 @@ const META_TABLE: Record<
 > = {
   home: {
     gu: {
-      title: 'પાટણ અને ઉત્તર ગુજરાતમાં સોલાર પેનલ ઇન્સ્ટોલેશન | Riseion Solar',
+      title: 'પાટણમાં સોલાર પેનલ અને સબસિડી | Riseion Solar',
       description:
-        'પાટણ, સિદ્ધપુર, ચાણસ્મા, રાધનપુર, મહેસાણા અને ઉત્તર ગુજરાત (UGVCL) માં ઘર, દુકાન અને ફેક્ટરી માટે રૂફટોપ સોલાર. 2.18 kWp ગુજરાત ટોપ-અપ અને PM સૂર્ય ઘર સબસિડી સહાય.',
+        'પાટણ અને ઉત્તર ગુજરાત (UGVCL) માં ઘર, દુકાન અને ફેક્ટરી માટે રૂફટોપ સોલાર. 2.18 kWp ટોપ-અપ અને PM સૂર્ય ઘર સબસિડી સહાય.',
       pageName: 'હોમ (ગુજરાતી)',
     },
     en: {
-      title: 'Solar Panel Installation in Patan & North Gujarat (UGVCL) | Riseion Solar',
+      title: 'Solar Panel Installation in Patan, Gujarat | Riseion Solar',
       description:
-        'Rooftop solar for homes, shops & factories in Patan, Siddhpur, Chanasma, Radhanpur, Mehsana & North Gujarat. PM Surya Ghar & 2.18 kWp Gujarat subsidy support by Riseion Solar.',
+        'Rooftop solar for homes, shops & factories in Patan & North Gujarat (UGVCL). Get 2.18 kWp top-up & PM Surya Ghar subsidy support by Riseion Solar.',
       pageName: 'Home (English)',
     },
     hi: {
-      title: 'पाटन और उत्तर गुजरात में सोलर पैनल इंस्टॉलेशन (UGVCL) | Riseion Solar',
+      title: 'पाटन में सोलर पैनल और सब्सिडी | Riseion Solar',
       description:
-        'पाटन, सिद्धपुर, चाणस्मा, राधनपुर, मेहसाणा और उत्तर गुजरात में घर, दुकान और फैक्ट्री के लिए रूफटॉप सोलर। 2.18 kWp गुजरात राज्य टॉप-अप और पीएम सूर्य घर सब्सिडी सहायता।',
+        'पाटन और उत्तर गुजरात (UGVCL) में घर, दुकान व फैक्ट्री के लिए रूफटॉप सोलर। 2.18 kWp टॉप-अप और पीएम सूर्य घर सब्सिडी सहायता।',
       pageName: 'होम (हिन्दी)',
     },
   },
   'subsidy-patan': {
     gu: {
-      title: 'પાટણ UGVCL સોલાર સબસિડી ગાઇડ 2026: 2.18 kWp અને PM સૂર્ય ઘર | Riseion Solar',
+      title: 'પાટણ UGVCL સોલાર સબસિડી 2026: 2.18 kWp ગાઇડ | Riseion',
       description:
-        'પાટણ અને ઉત્તર ગુજરાત (UGVCL) માટે 2.18 kWp ગુજરાત રાજ્ય ટોપ-અપ (₹10,810 જનરલ / ₹5,405 SC-ST) અને PM સૂર્ય ઘર ₹78,000 સબસિડીની સત્તાવાર ગણતરી અને અરજી પ્રક્રિયા.',
+        'પાટણ (UGVCL) માં 2.18 kWp ગુજરાત ટોપ-અપ (₹10,810 જનરલ / ₹5,405 SC-ST) અને PM સૂર્ય ઘર ₹78,000 સબસિડી નિયમો અને દસ્તાવેજો.',
       pageName: 'પાટણ સોલાર સબસિડી ગાઇડ',
     },
     en: {
-      title: 'Patan & North Gujarat UGVCL Solar Subsidy Guide 2026 (2.18 kWp & PM Surya Ghar) | Riseion Solar',
+      title: 'Patan UGVCL Solar Subsidy 2026: 2.18 kWp | Riseion Solar',
       description:
-        'Verified breakdown of Gujarat 2.18 kWp residential state top-up (₹10,810 General / ₹5,405 SC-ST) vs PM Surya Ghar up to ₹78,000, UGVCL net metering steps, and required documents.',
+        'Verified Gujarat 2.18 kWp state top-up (₹10,810 General / ₹5,405 SC-ST) vs PM Surya Ghar ₹78,000 subsidy, UGVCL net metering steps & documents.',
       pageName: 'Patan UGVCL Subsidy Guide',
     },
     hi: {
-      title: 'पाटन UGVCL सोलर सब्सिडी गाइड 2026: 2.18 kWp और पीएम सूर्य घर | Riseion Solar',
+      title: 'पाटन UGVCL सोलर सब्सिडी 2026: 2.18 kWp | Riseion Solar',
       description:
-        'पाटन और उत्तर गुजरात (UGVCL) के लिए 2.18 kWp गुजरात राज्य टॉप-अप (₹10,810 सामान्य / ₹5,405 SC-ST) और पीएम सूर्य घर ₹78,000 सब्सिडी की पूरी जानकारी और प्रक्रिया।',
+        'पाटन (UGVCL) में 2.18 kWp गुजरात टॉप-अप (₹10,810 सामान्य / ₹5,405 SC-ST) और पीएम सूर्य घर ₹78,000 सब्सिडी के नियम व दस्तावेज़।',
       pageName: 'पाटन सोलर सब्सिडी गाइड',
     },
   },
   calculator: {
     gu: {
-      title: 'સોલાર કેલ્ક્યુલેટર પાટણ: 2.18 kWp સબસિડી અને બચત ગણતરી | Riseion Solar',
+      title: 'પાટણ સોલાર કેલ્ક્યુલેટર: 2.18 kWp બચત | Riseion Solar',
       description:
-        'તમારા UGVCL માસિક વીજ બિલ અથવા યુનિટ પરથી જરૂરી સોલાર kW, પેનલ સંખ્યા, માસિક બચત અને 2.18 kWp ગુજરાત રાજ્ય ટોપ-અપ સબસિડીની ગણતરી કરો.',
+        'તમારા UGVCL વીજ બિલ પરથી જરૂરી સોલાર kW, પેનલ સંખ્યા, માસિક બચત અને 2.18 kWp કે PM સૂર્ય ઘર સબસિડીની ગણતરી કરો.',
       pageName: 'સોલાર કેલ્ક્યુલેટર',
     },
     en: {
-      title: 'Patan UGVCL Solar Calculator: Size, Savings & 2.18 kWp Subsidy | Riseion Solar',
+      title: 'Patan UGVCL Solar & 2.18 kWp Calculator | Riseion Solar',
       description:
-        'Calculate rooftop solar kW capacity, panel count, monthly savings, PM Surya Ghar central subsidy, and Gujarat 2.18 kWp top-up for UGVCL homes, shops, and factories.',
+        'Calculate rooftop solar kW size, panel count, monthly savings, PM Surya Ghar subsidy & Gujarat 2.18 kWp top-up for UGVCL homes, shops & factories.',
       pageName: 'Solar Calculator',
     },
     hi: {
-      title: 'सोलर कैलकुलेटर पाटन: साइज, बचत और 2.18 kWp सब्सिडी अनुमान | Riseion Solar',
+      title: 'पाटन सोलर कैलकुलेटर: 2.18 kWp बचत | Riseion Solar',
       description:
-        'अपने UGVCL बिजली बिल या यूनिट से रूफटॉप सोलर क्षमता, पैनल संख्या, मासिक बचत और 2.18 kWp गुजरात राज्य सब्सिडी का अनुमान निकालें।',
+        'अपने UGVCL बिजली बिल या यूनिट से सही सोलर kW, पैनल संख्या, मासिक बचत और 2.18 kWp या पीएम सूर्य घर सब्सिडी का अनुमान लगाएं।',
       pageName: 'सोलर कैलकुलेटर',
     },
   },
   projects: {
     gu: {
-      title: 'સોલાર પ્રોજેક્ટ્સ પાટણ અને ઉત્તર ગુજરાત: ઘર, દુકાન, ફેક્ટરી | Riseion Solar',
+      title: 'પાટણ અને ઉત્તર ગુજરાત સોલાર પ્રોજેક્ટ્સ | Riseion Solar',
       description:
-        'પાટણ, સિદ્ધપુર, ચાણસ્મા, રાધનપુર, પાટણ GIDC અને ઉત્તર ગુજરાત માટે રહેણાંક, વ્યાપારી અને ઔદ્યોગિક સોલાર ઇન્સ્ટોલેશન તથા 4-પગલાંની પ્રક્રિયા.',
+        'પાટણ, સિદ્ધપુર, ચાણસ્મા, રાધનપુર અને પાટણ GIDC માં ઘર, દુકાન અને ફેક્ટરી સોલાર પ્રોજેક્ટ્સ તથા 4-પગલાંની UGVCL પ્રક્રિયા.',
       pageName: 'પ્રોજેક્ટ્સ',
     },
     en: {
-      title: 'Solar Installations in Patan & North Gujarat: Home, Shop & Factory | Riseion Solar',
+      title: 'Solar Projects in Patan & North Gujarat | Riseion Solar',
       description:
-        'Explore residential, commercial, and Patan GIDC industrial rooftop solar installations and our 4-step UGVCL commissioning workflow across North Gujarat.',
+        'Explore home, shop & Patan GIDC factory rooftop solar projects across Patan, Siddhpur, Chanasma & North Gujarat with our 4-step UGVCL workflow.',
       pageName: 'Projects',
     },
     hi: {
-      title: 'पाटन और उत्तर गुजरात सोलर प्रोजेक्ट्स: घर, दुकान और फैक्ट्री | Riseion Solar',
+      title: 'पाटन और उत्तर गुजरात सोलर प्रोजेक्ट्स | Riseion Solar',
       description:
-        'पाटन, सिद्धपुर, चाणस्मा, राधनपुर और पाटन GIDC में घरेलू, व्यावसायिक और औद्योगिक सोलर प्रोजेक्ट्स तथा हमारी 4-चरण UGVCL प्रक्रिया देखें।',
+        'पाटन, सिद्धपुर, चाणस्मा, राधनपुर और पाटन GIDC में घर, दुकान व फैक्ट्री सोलर प्रोजेक्ट्स और हमारी 4-चरण UGVCL प्रक्रिया देखें।',
       pageName: 'प्रोजेक्ट्स',
     },
   },
@@ -150,19 +150,19 @@ const META_TABLE: Record<
     gu: {
       title: 'પ્રાઇવસી પોલિસી (Privacy Policy) | Riseion Solar પાટણ',
       description:
-        'Riseion Solar (Riseion Technologies, પાટણ) વેબસાઇટ પૂછપરછ ફોર્મ, સોલાર કેલ્ક્યુલેટર અને Meta Lead Ads માટે ગ્રાહક માહિતી સુરક્ષા નીતિ.',
+        'Riseion Solar (Riseion Technologies, પાટણ) વેબસાઇટ ફોર્મ, સોલાર કેલ્ક્યુલેટર અને Meta Lead Ads માટે ગ્રાહક ડેટા સુરક્ષા નીતિ.',
       pageName: 'પ્રાઇવસી પોલિસી',
     },
     en: {
-      title: 'Privacy Policy | Riseion Solar (Riseion Technologies, Patan)',
+      title: 'Privacy Policy | Riseion Solar Patan, Gujarat',
       description:
-        'Official Privacy Policy of Riseion Solar, Patan, Gujarat covering website enquiry forms, WhatsApp communication, solar calculator inputs, and Meta Lead Ads compliance.',
+        'Official Privacy Policy of Riseion Solar (Riseion Technologies, Patan) covering website enquiry forms, solar calculator, WhatsApp & Meta Lead Ads.',
       pageName: 'Privacy Policy',
     },
     hi: {
       title: 'प्राइवेसी पॉलिसी (Privacy Policy) | Riseion Solar पाटन',
       description:
-        'Riseion Solar (Riseion Technologies, पाटन) वेबसाइट पूछताछ फॉर्म, सोलर कैलकुलेटर और Meta Lead Ads के लिए डेटा सुरक्षा और गोपनीयता नीति।',
+        'Riseion Solar (Riseion Technologies, पाटन) वेबसाइट पूछताछ फॉर्म, सोलर कैलकुलेटर और Meta Lead Ads के लिए गोपनीयता नीति।',
       pageName: 'प्राइवेसी पॉलिसी',
     },
   },
