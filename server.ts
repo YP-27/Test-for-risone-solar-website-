@@ -13,6 +13,14 @@ import {
 import { calculateSolarEstimate, type PropertyCategory, type ConsumerCategory } from './server/calculator.ts';
 import { buildRobotsTxt, buildSeoHeadMarkup, buildSitemapXml, resolveRouteSeo } from './server/seo.ts';
 import {
+  createCmsPage,
+  deleteCmsPage,
+  getPublicCmsState,
+  readCmsState,
+  resetBuiltInCmsDefaults,
+  updateCmsPage,
+} from './server/cmsStore.ts';
+import {
   createEnquiry,
   deleteEnquiry,
   exportEnquiriesToCsv,
@@ -71,7 +79,7 @@ async function startServer() {
   const app = express();
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
-  app.use(express.json({ limit: '64kb' }));
+  app.use(express.json({ limit: '512kb' }));
 
   // Baseline security headers
   app.use((_req, res, next) => {
@@ -107,6 +115,11 @@ async function startServer() {
   // Public API: health
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, service: 'riseion-solar-backend', timestamp: new Date().toISOString() });
+  });
+
+  // Public API: Published CMS pages, sections & SEO metadata
+  app.get('/api/cms', (_req, res) => {
+    res.json(getPublicCmsState());
   });
 
   // Public API: Solar & 2.18 kWp Gujarat Subsidy Calculator
@@ -187,15 +200,19 @@ async function startServer() {
     }
   });
 
-  // Public API: Live SEO Inspector preview for /seo-hub
+  // Public API: Live SEO preview
   app.get('/api/seo/preview', (req, res) => {
     const baseUrl = getBaseUrl(req);
-    const sampleRoutes = ['/gu', '/en', '/hi', '/gu/subsidy-patan', '/en/subsidy-patan', '/gu/calculator', '/gu/privacy-policy'];
+    const state = getPublicCmsState();
+    const routes = state.pages.flatMap((p) => {
+      const suffix = p.slug === 'home' ? '' : `/${p.slug}`;
+      return (['gu', 'en', 'hi'] as const).map((lang) => resolveRouteSeo(`/${lang}${suffix}`));
+    });
     res.json({
       baseUrl,
       robotsUrl: `${baseUrl}/robots.txt`,
       sitemapUrl: `${baseUrl}/sitemap.xml`,
-      routes: sampleRoutes.map((routePath) => resolveRouteSeo(routePath)),
+      routes,
     });
   });
 
@@ -224,6 +241,62 @@ async function startServer() {
     }
     const session = issueAdminToken();
     res.json({ ok: true, ...session });
+  });
+
+  // Protected Admin CMS API (Pages, Sections & SEO)
+  app.get('/api/admin/cms', requireAdminAuth, (_req, res) => {
+    res.json(readCmsState());
+  });
+
+  app.post('/api/admin/cms/pages', requireAdminAuth, (req, res) => {
+    const body = req.body ?? {};
+    const result = createCmsPage({
+      slug: typeof body.slug === 'string' ? body.slug : '',
+      navLabel: body.navLabel,
+      published: body.published,
+      showInHeader: body.showInHeader,
+      showInFooter: body.showInFooter,
+      seo: body.seo,
+      sections: body.sections,
+    });
+    if (!result.ok) {
+      res.status(400).json({ error: result.error });
+      return;
+    }
+    res.status(201).json({ ok: true, page: result.page, state: readCmsState() });
+  });
+
+  app.put('/api/admin/cms/pages/:slug', requireAdminAuth, (req, res) => {
+    const body = req.body ?? {};
+    const result = updateCmsPage(req.params.slug, {
+      newSlug: typeof body.newSlug === 'string' ? body.newSlug : undefined,
+      navLabel: body.navLabel,
+      published: body.published,
+      showInHeader: body.showInHeader,
+      showInFooter: body.showInFooter,
+      seo: body.seo,
+      hiddenBuiltInSections: body.hiddenBuiltInSections,
+      sections: body.sections,
+    });
+    if (!result.ok) {
+      res.status(400).json({ error: result.error });
+      return;
+    }
+    res.json({ ok: true, page: result.page, state: readCmsState() });
+  });
+
+  app.delete('/api/admin/cms/pages/:slug', requireAdminAuth, (req, res) => {
+    const result = deleteCmsPage(req.params.slug);
+    if (!result.ok) {
+      res.status(400).json({ error: result.error });
+      return;
+    }
+    res.json({ ok: true, action: result.action, state: readCmsState() });
+  });
+
+  app.post('/api/admin/cms/reset', requireAdminAuth, (_req, res) => {
+    const state = resetBuiltInCmsDefaults();
+    res.json({ ok: true, state });
   });
 
   // Protected Admin Lead Inbox API

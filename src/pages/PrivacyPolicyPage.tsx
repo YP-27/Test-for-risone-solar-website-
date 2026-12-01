@@ -4,11 +4,14 @@ import { t } from '../content/translations';
 
 interface PrivacyPolicyPageProps {
   lang: Lang;
+  hiddenSections?: string[];
 }
 
-export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({ lang }) => {
+export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({ lang, hiddenSections = [] }) => {
+  const isVisible = (id: string) => !hiddenSections.includes(id);
   return (
     <div>
+      {isVisible('hero') && (
       <section className="page-hero">
         <div className="container">
           <h1>
@@ -32,7 +35,9 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({ lang }) =>
           </p>
         </div>
       </section>
+      )}
 
+      {isVisible('content') && (
       <section className="section">
         <article className="container max-w-4xl space-y-8 text-sm text-[#26364a] leading-relaxed">
           {lang === 'gu' && (
@@ -106,6 +111,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({ lang }) =>
           </section>
         </article>
       </section>
+      )}
     </div>
   );
 };

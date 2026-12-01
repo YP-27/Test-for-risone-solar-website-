@@ -37,13 +37,19 @@ interface CalcApiResult {
 interface CalculatorPageProps {
   lang: Lang;
   onOpenEnquiry: (prefill?: EnquiryPrefill) => void;
+  hiddenSections?: string[];
 }
 
 function formatInr(n: number): string {
   return `₹${n.toLocaleString('en-IN')}`;
 }
 
-export const CalculatorPage: React.FC<CalculatorPageProps> = ({ lang, onOpenEnquiry }) => {
+export const CalculatorPage: React.FC<CalculatorPageProps> = ({
+  lang,
+  onOpenEnquiry,
+  hiddenSections = [],
+}) => {
+  const isVisible = (id: string) => !hiddenSections.includes(id);
   const [propertyType, setPropertyType] = useState<'residential' | 'commercial' | 'industrial'>('residential');
   const [consumerCategory, setConsumerCategory] = useState<'general' | 'sc_st'>('general');
   const [monthlyBill, setMonthlyBill] = useState('2000');
@@ -102,6 +108,7 @@ export const CalculatorPage: React.FC<CalculatorPageProps> = ({ lang, onOpenEnqu
   return (
     <div>
       {/* 1. PAGE HERO */}
+      {isVisible('hero') && (
       <section className="page-hero">
         <div className="container">
           <h1>
@@ -128,8 +135,11 @@ export const CalculatorPage: React.FC<CalculatorPageProps> = ({ lang, onOpenEnqu
           </p>
         </div>
       </section>
+      )}
 
       {/* 2. CALCULATOR FORM + SIDE CARD */}
+      {isVisible('tool') && (
+      <>
       <section className="section">
         <div className="container calculator-layout">
           <form onSubmit={handleCalculate} className="calculator-form">
@@ -552,6 +562,8 @@ export const CalculatorPage: React.FC<CalculatorPageProps> = ({ lang, onOpenEnqu
           </div>
         </div>
       </section>
+      </>
+      )}
     </div>
   );
 };

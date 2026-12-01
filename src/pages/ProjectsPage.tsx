@@ -5,9 +5,15 @@ import { UI_COPY, t } from '../content/translations';
 interface ProjectsPageProps {
   lang: Lang;
   onOpenEnquiry: (prefill?: { projectType?: string }) => void;
+  hiddenSections?: string[];
 }
 
-export const ProjectsPage: React.FC<ProjectsPageProps> = ({ lang, onOpenEnquiry }) => {
+export const ProjectsPage: React.FC<ProjectsPageProps> = ({
+  lang,
+  onOpenEnquiry,
+  hiddenSections = [],
+}) => {
+  const isVisible = (id: string) => !hiddenSections.includes(id);
   const [filter, setFilter] = useState<'all' | 'residential' | 'commercial' | 'industrial'>('all');
 
   const filtered =
@@ -18,6 +24,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({ lang, onOpenEnquiry 
   return (
     <div>
       {/* 1. PROJECTS HERO */}
+      {isVisible('hero') && (
       <section className="page-hero projects-hero">
         <div className="container">
           <h1>
@@ -51,8 +58,10 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({ lang, onOpenEnquiry 
           </button>
         </div>
       </section>
+      )}
 
       {/* 2. STATS BAR */}
+      {isVisible('stats') && (
       <section className="stats-section">
         <div className="container stats-grid">
           {SITE_CONFIG.stats.map((stat) => (
@@ -63,8 +72,10 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({ lang, onOpenEnquiry 
           ))}
         </div>
       </section>
+      )}
 
       {/* 3. FILTERABLE PROJECTS GRID */}
+      {isVisible('portfolio') && (
       <section className="section">
         <div className="container">
           <div className="section-heading">
@@ -138,6 +149,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({ lang, onOpenEnquiry 
           </div>
         </div>
       </section>
+      )}
 
       {/* 4. 4-STEP PROCESS */}
       <section className="section process-section">

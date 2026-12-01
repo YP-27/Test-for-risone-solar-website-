@@ -8,13 +8,16 @@ interface SubsidyGuidePageProps {
   lang: Lang;
   onNavigate: (path: string) => void;
   onOpenEnquiry: (prefill?: { projectType?: string }) => void;
+  hiddenSections?: string[];
 }
 
 export const SubsidyGuidePage: React.FC<SubsidyGuidePageProps> = ({
   lang,
   onNavigate,
   onOpenEnquiry,
+  hiddenSections = [],
 }) => {
+  const isVisible = (id: string) => !hiddenSections.includes(id);
   const rows = [
     {
       size: '1 kW',
@@ -105,6 +108,7 @@ export const SubsidyGuidePage: React.FC<SubsidyGuidePageProps> = ({
   return (
     <div>
       {/* 1. PAGE HERO */}
+      {isVisible('hero') && (
       <section className="page-hero">
         <div className="container">
           <h1>
@@ -147,10 +151,14 @@ export const SubsidyGuidePage: React.FC<SubsidyGuidePageProps> = ({
           </div>
         </div>
       </section>
+      )}
 
       {/* 2. AEO QUICK ANSWER + VERIFIED TABLE */}
+      {(isVisible('comparison') || isVisible('rules')) && (
       <section className="section">
         <div className="container space-y-12">
+          {isVisible('comparison') && (
+          <>
           <div className="p-6 sm:p-8 rounded-2xl bg-[#e8f7ef] border-l-[6px] border-[#20a66a]">
             <h2 className="text-lg sm:text-xl font-extrabold text-[#09264b] mb-3">
               {lang === 'gu'
@@ -236,8 +244,11 @@ export const SubsidyGuidePage: React.FC<SubsidyGuidePageProps> = ({
               {' · '}Last verified: 25 November 2026. Verify active DISCOM circular at application time.
             </p>
           </div>
+          </>
+          )}
 
           {/* Rules + UGVCL Documents Grid */}
+          {isVisible('rules') && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div className="p-6 sm:p-7 rounded-2xl border border-[#f5d4b3] border-t-4 border-t-[#ff8b28] bg-white shadow-sm space-y-4">
               <div className="flex items-center gap-2 text-[#09264b] font-extrabold text-base">
@@ -283,10 +294,13 @@ export const SubsidyGuidePage: React.FC<SubsidyGuidePageProps> = ({
               </ul>
             </div>
           </div>
+          )}
         </div>
       </section>
+      )}
 
       {/* 3. COMPACT CTA */}
+      {isVisible('cta') && (
       <section className="section light-section">
         <div className="container">
           <div className="compact-solar-cta">
@@ -329,6 +343,7 @@ export const SubsidyGuidePage: React.FC<SubsidyGuidePageProps> = ({
           </div>
         </div>
       </section>
+      )}
     </div>
   );
 };

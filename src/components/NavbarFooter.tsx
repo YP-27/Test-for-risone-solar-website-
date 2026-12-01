@@ -1,12 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { SITE_CONFIG, getWhatsAppLink, type Lang } from '../config/siteConfig';
 import { UI_COPY, t } from '../content/translations';
+import { getLocalizedText, type CmsPage } from '../types/cms';
 
-export type PageSlug = 'home' | 'subsidy-patan' | 'calculator' | 'projects' | 'privacy-policy';
+export type PageSlug = string;
 
 interface LayoutProps {
   lang: Lang;
   page: PageSlug;
+  cmsPages?: CmsPage[];
   onNavigate: (path: string) => void;
   onOpenEnquiry: (prefill?: { monthlyBill?: number; estimatedKw?: number; projectType?: string }) => void;
   children: React.ReactNode;
@@ -14,7 +16,7 @@ interface LayoutProps {
 
 export function buildPath(lang: Lang, page: PageSlug): string {
   const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
-  if (page === 'home') return `${base}/${lang}`;
+  if (!page || page === 'home') return `${base}/${lang}`;
   return `${base}/${lang}/${page}`;
 }
 
@@ -101,6 +103,7 @@ const Globe3DEmoji: React.FC = () => (
 export const SiteLayout: React.FC<LayoutProps> = ({
   lang,
   page,
+  cmsPages,
   onNavigate,
   onOpenEnquiry,
   children,
@@ -125,12 +128,38 @@ export const SiteLayout: React.FC<LayoutProps> = ({
     };
   }, []);
 
-  const navItems: Array<{ key: PageSlug; label: string; href: string }> = [
+  const fallbackNavItems: Array<{ key: PageSlug; label: string; href: string }> = [
     { key: 'home', label: t(UI_COPY.nav.home, lang), href: buildPath(lang, 'home') },
     { key: 'subsidy-patan', label: t(UI_COPY.nav.subsidy, lang), href: buildPath(lang, 'subsidy-patan') },
     { key: 'calculator', label: t(UI_COPY.nav.calculator, lang), href: buildPath(lang, 'calculator') },
     { key: 'projects', label: t(UI_COPY.nav.projects, lang), href: buildPath(lang, 'projects') },
   ];
+
+  const publishedPages = (cmsPages || []).filter((p) => p.published);
+  const navItems =
+    publishedPages.length > 0
+      ? publishedPages
+          .filter((p) => p.showInHeader)
+          .map((p) => ({
+            key: p.slug,
+            label: getLocalizedText(p.navLabel, lang) || p.slug,
+            href: buildPath(lang, p.slug),
+          }))
+      : fallbackNavItems;
+
+  const footerItems =
+    publishedPages.length > 0
+      ? publishedPages
+          .filter((p) => p.showInFooter)
+          .map((p) => ({
+            key: p.slug,
+            label: getLocalizedText(p.navLabel, lang) || p.slug,
+            href: buildPath(lang, p.slug),
+          }))
+      : [
+          ...fallbackNavItems,
+          { key: 'privacy-policy', label: t(UI_COPY.nav.privacy, lang), href: buildPath(lang, 'privacy-policy') },
+        ];
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
@@ -254,7 +283,7 @@ export const SiteLayout: React.FC<LayoutProps> = ({
 
           <div>
             <h3>{t(UI_COPY.footer.quickLinks, lang)}</h3>
-            {navItems.map((item) => (
+            {footerItems.map((item) => (
               <a
                 key={item.key}
                 href={item.href}
@@ -263,12 +292,6 @@ export const SiteLayout: React.FC<LayoutProps> = ({
                 {item.label}
               </a>
             ))}
-            <a
-              href={buildPath(lang, 'privacy-policy')}
-              onClick={(e) => handleLinkClick(e, buildPath(lang, 'privacy-policy'))}
-            >
-              {t(UI_COPY.nav.privacy, lang)}
-            </a>
           </div>
 
           <div>
@@ -308,7 +331,17 @@ export const SiteLayout: React.FC<LayoutProps> = ({
         </div>
 
         <div className="copyright">
-          © 2026 {SITE_CONFIG.brandName} ({SITE_CONFIG.parentCompany}). All Rights Reserved.
+          <span>
+            © 2026 {SITE_CONFIG.brandName} ({SITE_CONFIG.parentCompany}). All Rights Reserved.
+          </span>
+          <span aria-hidden="true"> · </span>
+          <a
+            href="/admin"
+            onClick={(e) => handleLinkClick(e, '/admin')}
+            style={{ color: 'rgba(255,255,255,0.78)', textDecoration: 'underline' }}
+          >
+            Admin Console
+          </a>
         </div>
       </footer>
 

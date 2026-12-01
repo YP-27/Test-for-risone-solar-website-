@@ -1,17 +1,22 @@
+import { findCmsPageBySlug, getPublicCmsState } from './cmsStore.ts';
+import { getLocalizedText, type CmsPage } from '../src/types/cms.ts';
+
 export type SupportedLang = 'gu' | 'en' | 'hi';
-export type PageKey = 'home' | 'subsidy-patan' | 'calculator' | 'projects' | 'privacy-policy';
 
 export interface RouteSeoMeta {
   lang: SupportedLang;
   locale: string;
-  pageKey: PageKey;
+  pageKey: string;
   canonicalPath: string;
   title: string;
   description: string;
+  keywords: string;
   robots: string;
   pageName: string;
+  isAdmin?: boolean;
   includeFaqSchema?: boolean;
   includeCalculatorSchema?: boolean;
+  customFaqItems?: Array<{ q: string; a: string }>;
 }
 
 const NORTH_GUJARAT_AREAS = [
@@ -40,9 +45,19 @@ function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
-export function parseRouteInfo(pathname: string): { lang: SupportedLang; pageKey: PageKey; canonicalPath: string } {
+export function parseRouteInfo(pathname: string): {
+  lang: SupportedLang;
+  pageKey: string;
+  canonicalPath: string;
+  isAdmin: boolean;
+} {
   const clean = pathname.replace(/\/+$/, '') || '/';
   const parts = clean.split('/').filter(Boolean);
+
+  if (parts[0] === 'admin') {
+    return { lang: 'en', pageKey: 'admin', canonicalPath: '/admin', isAdmin: true };
+  }
+
   let lang: SupportedLang = 'gu';
   let rest = parts;
 
@@ -51,142 +66,88 @@ export function parseRouteInfo(pathname: string): { lang: SupportedLang; pageKey
     rest = parts.slice(1);
   }
 
-  const slug = rest[0] || '';
-  let pageKey: PageKey = 'home';
-  if (slug === 'calculator' || slug === 'calculation.html') pageKey = 'calculator';
-  else if (slug === 'subsidy-patan') pageKey = 'subsidy-patan';
-  else if (slug === 'projects' || slug === 'projects.html') pageKey = 'projects';
-  else if (slug === 'privacy-policy') pageKey = 'privacy-policy';
+  const rawSlug = (rest[0] || '').toLowerCase();
+  let pageKey = 'home';
+  if (rawSlug === 'calculator' || rawSlug === 'calculation.html') pageKey = 'calculator';
+  else if (rawSlug === 'subsidy-patan') pageKey = 'subsidy-patan';
+  else if (rawSlug === 'projects' || rawSlug === 'projects.html') pageKey = 'projects';
+  else if (rawSlug === 'privacy-policy') pageKey = 'privacy-policy';
+  else if (rawSlug) {
+    const custom = findCmsPageBySlug(rawSlug, false);
+    pageKey = custom ? custom.slug : 'home';
+  }
 
   const canonicalPath = pageKey === 'home' ? `/${lang}` : `/${lang}/${pageKey}`;
-  return { lang, pageKey, canonicalPath };
+  return { lang, pageKey, canonicalPath, isAdmin: false };
 }
 
-const META_TABLE: Record<
-  PageKey,
-  Record<SupportedLang, { title: string; description: string; pageName: string }>
-> = {
-  home: {
-    gu: {
-      title: 'પાટણમાં સોલાર પેનલ અને સબસિડી | Riseion Solar',
-      description:
-        'પાટણ અને ઉત્તર ગુજરાત (UGVCL) માં ઘર, દુકાન અને ફેક્ટરી માટે રૂફટોપ સોલાર. 2.18 kWp ટોપ-અપ અને PM સૂર્ય ઘર સબસિડી સહાય.',
-      pageName: 'હોમ (ગુજરાતી)',
-    },
-    en: {
-      title: 'Solar Panel Installation in Patan, Gujarat | Riseion Solar',
-      description:
-        'Rooftop solar for homes, shops & factories in Patan & North Gujarat (UGVCL). Get 2.18 kWp top-up & PM Surya Ghar subsidy support by Riseion Solar.',
-      pageName: 'Home (English)',
-    },
-    hi: {
-      title: 'पाटन में सोलर पैनल और सब्सिडी | Riseion Solar',
-      description:
-        'पाटन और उत्तर गुजरात (UGVCL) में घर, दुकान व फैक्ट्री के लिए रूफटॉप सोलर। 2.18 kWp टॉप-अप और पीएम सूर्य घर सब्सिडी सहायता।',
-      pageName: 'होम (हिन्दी)',
-    },
-  },
-  'subsidy-patan': {
-    gu: {
-      title: 'પાટણ UGVCL સોલાર સબસિડી 2026: 2.18 kWp ગાઇડ | Riseion',
-      description:
-        'પાટણ (UGVCL) માં 2.18 kWp ગુજરાત ટોપ-અપ (₹10,810 જનરલ / ₹5,405 SC-ST) અને PM સૂર્ય ઘર ₹78,000 સબસિડી નિયમો અને દસ્તાવેજો.',
-      pageName: 'પાટણ સોલાર સબસિડી ગાઇડ',
-    },
-    en: {
-      title: 'Patan UGVCL Solar Subsidy 2026: 2.18 kWp | Riseion Solar',
-      description:
-        'Verified Gujarat 2.18 kWp state top-up (₹10,810 General / ₹5,405 SC-ST) vs PM Surya Ghar ₹78,000 subsidy, UGVCL net metering steps & documents.',
-      pageName: 'Patan UGVCL Subsidy Guide',
-    },
-    hi: {
-      title: 'पाटन UGVCL सोलर सब्सिडी 2026: 2.18 kWp | Riseion Solar',
-      description:
-        'पाटन (UGVCL) में 2.18 kWp गुजरात टॉप-अप (₹10,810 सामान्य / ₹5,405 SC-ST) और पीएम सूर्य घर ₹78,000 सब्सिडी के नियम व दस्तावेज़।',
-      pageName: 'पाटन सोलर सब्सिडी गाइड',
-    },
-  },
-  calculator: {
-    gu: {
-      title: 'પાટણ સોલાર કેલ્ક્યુલેટર: 2.18 kWp બચત | Riseion Solar',
-      description:
-        'તમારા UGVCL વીજ બિલ પરથી જરૂરી સોલાર kW, પેનલ સંખ્યા, માસિક બચત અને 2.18 kWp કે PM સૂર્ય ઘર સબસિડીની ગણતરી કરો.',
-      pageName: 'સોલાર કેલ્ક્યુલેટર',
-    },
-    en: {
-      title: 'Patan UGVCL Solar & 2.18 kWp Calculator | Riseion Solar',
-      description:
-        'Calculate rooftop solar kW size, panel count, monthly savings, PM Surya Ghar subsidy & Gujarat 2.18 kWp top-up for UGVCL homes, shops & factories.',
-      pageName: 'Solar Calculator',
-    },
-    hi: {
-      title: 'पाटन सोलर कैलकुलेटर: 2.18 kWp बचत | Riseion Solar',
-      description:
-        'अपने UGVCL बिजली बिल या यूनिट से सही सोलर kW, पैनल संख्या, मासिक बचत और 2.18 kWp या पीएम सूर्य घर सब्सिडी का अनुमान लगाएं।',
-      pageName: 'सोलर कैलकुलेटर',
-    },
-  },
-  projects: {
-    gu: {
-      title: 'પાટણ અને ઉત્તર ગુજરાત સોલાર પ્રોજેક્ટ્સ | Riseion Solar',
-      description:
-        'પાટણ, સિદ્ધપુર, ચાણસ્મા, રાધનપુર અને પાટણ GIDC માં ઘર, દુકાન અને ફેક્ટરી સોલાર પ્રોજેક્ટ્સ તથા 4-પગલાંની UGVCL પ્રક્રિયા.',
-      pageName: 'પ્રોજેક્ટ્સ',
-    },
-    en: {
-      title: 'Solar Projects in Patan & North Gujarat | Riseion Solar',
-      description:
-        'Explore home, shop & Patan GIDC factory rooftop solar projects across Patan, Siddhpur, Chanasma & North Gujarat with our 4-step UGVCL workflow.',
-      pageName: 'Projects',
-    },
-    hi: {
-      title: 'पाटन और उत्तर गुजरात सोलर प्रोजेक्ट्स | Riseion Solar',
-      description:
-        'पाटन, सिद्धपुर, चाणस्मा, राधनपुर और पाटन GIDC में घर, दुकान व फैक्ट्री सोलर प्रोजेक्ट्स और हमारी 4-चरण UGVCL प्रक्रिया देखें।',
-      pageName: 'प्रोजेक्ट्स',
-    },
-  },
-  'privacy-policy': {
-    gu: {
-      title: 'પ્રાઇવસી પોલિસી (Privacy Policy) | Riseion Solar પાટણ',
-      description:
-        'Riseion Solar (Riseion Technologies, પાટણ) વેબસાઇટ ફોર્મ, સોલાર કેલ્ક્યુલેટર અને Meta Lead Ads માટે ગ્રાહક ડેટા સુરક્ષા નીતિ.',
-      pageName: 'પ્રાઇવસી પોલિસી',
-    },
-    en: {
-      title: 'Privacy Policy | Riseion Solar Patan, Gujarat',
-      description:
-        'Official Privacy Policy of Riseion Solar (Riseion Technologies, Patan) covering website enquiry forms, solar calculator, WhatsApp & Meta Lead Ads.',
-      pageName: 'Privacy Policy',
-    },
-    hi: {
-      title: 'प्राइवेसी पॉलिसी (Privacy Policy) | Riseion Solar पाटन',
-      description:
-        'Riseion Solar (Riseion Technologies, पाटन) वेबसाइट पूछताछ फॉर्म, सोलर कैलकुलेटर और Meta Lead Ads के लिए गोपनीयता नीति।',
-      pageName: 'प्राइवेसी पॉलिसी',
-    },
-  },
-};
+function extractCustomFaqItems(page: CmsPage | undefined, lang: SupportedLang): Array<{ q: string; a: string }> {
+  if (!page) return [];
+  const items: Array<{ q: string; a: string }> = [];
+  for (const sec of page.sections) {
+    if (!sec.visible || sec.type !== 'faq') continue;
+    for (const entry of sec.items) {
+      const q = getLocalizedText(entry.title, lang);
+      const a = getLocalizedText(entry.description, lang);
+      if (q && a) items.push({ q, a });
+    }
+  }
+  return items;
+}
 
 export function resolveRouteSeo(pathname: string): RouteSeoMeta {
-  const { lang, pageKey, canonicalPath } = parseRouteInfo(pathname);
+  const { lang, pageKey, canonicalPath, isAdmin } = parseRouteInfo(pathname);
   const locale = lang === 'gu' ? 'gu_IN' : lang === 'hi' ? 'hi_IN' : 'en_IN';
-  const copy = META_TABLE[pageKey][lang];
+
+  if (isAdmin) {
+    return {
+      lang: 'en',
+      locale: 'en_IN',
+      pageKey: 'admin',
+      canonicalPath: '/admin',
+      title: 'Admin Console | Riseion Solar CMS',
+      description: 'Content, pages, sections, and SEO management console for Riseion Solar.',
+      keywords: '',
+      robots: 'noindex, nofollow',
+      pageName: 'Admin Console',
+      isAdmin: true,
+    };
+  }
+
+  const page = findCmsPageBySlug(pageKey, false) || findCmsPageBySlug('home', true);
+  const seoEntry = page?.seo?.[lang] || {
+    title: 'Riseion Solar | Rooftop Solar in Patan, Gujarat',
+    description: 'Rooftop solar panels, UGVCL net metering, and subsidy support in Patan & North Gujarat.',
+    keywords: 'Patan solar, UGVCL solar, Riseion Solar',
+    robots: 'index, follow' as const,
+  };
+
+  const pageName = page ? getLocalizedText(page.navLabel, lang) || page.slug : 'Riseion Solar';
+  const customFaqItems = extractCustomFaqItems(page, lang);
+  const robotsDirective =
+    seoEntry.robots === 'noindex, nofollow'
+      ? 'noindex, nofollow'
+      : 'index, follow, max-snippet:-1, max-image-preview:large';
+
   return {
     lang,
     locale,
     pageKey,
     canonicalPath,
-    title: copy.title,
-    description: copy.description,
-    robots: 'index, follow, max-snippet:-1, max-image-preview:large',
-    pageName: copy.pageName,
-    includeFaqSchema: pageKey === 'home' || pageKey === 'subsidy-patan',
+    title: seoEntry.title,
+    description: seoEntry.description,
+    keywords: seoEntry.keywords || '',
+    robots: robotsDirective,
+    pageName,
+    includeFaqSchema: pageKey === 'home' || pageKey === 'subsidy-patan' || customFaqItems.length > 0,
     includeCalculatorSchema: pageKey === 'calculator',
+    customFaqItems,
   };
 }
 
 export function buildJsonLdScripts(baseUrl: string, meta: RouteSeoMeta): string {
+  if (meta.isAdmin) return '';
+
   const cleanBase = baseUrl.replace(/\/$/, '');
   const fullUrl = `${cleanBase}${meta.canonicalPath}`;
 
@@ -313,69 +274,74 @@ export function buildJsonLdScripts(baseUrl: string, meta: RouteSeoMeta): string 
   }
 
   if (meta.includeFaqSchema) {
-    const faqEntities =
-      meta.lang === 'gu'
-        ? [
-            {
-              q: 'પાટણ (UGVCL) માં 2.18 kWp સોલાર સબસિડી યોજનામાં ગ્રાહકે કેટલા રૂપિયા ભરવાના હોય છે?',
-              a: 'ગુજરાત સરકારની 2.18 kWp સુધીની રહેણાંક ટોપ-અપ યોજના મુજબ MNRE બેન્ચમાર્ક ખર્ચ ₹1,08,100 ગણાય છે. તેમાં ₹63,240 કેન્દ્રીય સબસિડી મળે છે. જનરલ ગ્રાહકે 10% એટલે ₹10,810 (રાજ્ય ટોપ-અપ ₹34,050) અને SC/ST ગ્રાહકે 5% એટલે ₹5,405 (રાજ્ય ટોપ-અપ ₹39,455) ભરવાના થાય છે. આ યોજના લેનાર 3 વર્ષ સુધી ક્ષમતા વધારી શકતા નથી.',
-            },
-            {
-              q: 'PM સૂર્ય ઘર યોજનામાં 1 kW, 2 kW અને 3 kW પર કેટલી સબસિડી મળે છે?',
-              a: 'PM સૂર્ય ઘર: મફત વીજળી યોજનામાં રહેણાંક છત માટે 1 kW પર ₹30,000, 2 kW પર ₹60,000 અને 3 kW કે તેથી વધુ પર મહત્તમ ₹78,000 કેન્દ્રીય સબસિડી મળે છે. 2.18 kWp થી મોટી સિસ્ટમ પર ગુજરાત સ્ટેટ ટોપ-અપ લાગુ પડતો નથી.',
-            },
-            {
-              q: 'પાટણમાં UGVCL સોલાર નેટ મીટરિંગ માટે કયા દસ્તાવેજો જોઈએ?',
-              a: 'તાજેતરનું UGVCL વીજ બિલ, આધાર કાર્ડ, કેન્સલ ચેક અથવા બેંક પાસબુક (વીજ બિલ, આધાર અને બેંકમાં નામ એકસરખું હોવું જરૂરી), પાસપોર્ટ ફોટો અને પ્રોપર્ટી ટેક્સ બિલ. DCR પેનલ અને BIS ઇન્વર્ટર ફરજિયાત છે.',
-            },
-            {
-              q: 'શું દુકાન અને પાટણ GIDC ફેક્ટરી માટે સરકારી સબસિડી મળે છે?',
-              a: 'ના. PM સૂર્ય ઘર અને 2.18 kWp ગુજરાત ટોપ-અપ ફક્ત રહેણાંક (ઘરેલુ) કનેક્શન માટે છે. દુકાનો અને ફેક્ટરીઓને ઊંચા વ્યાપારી ટેરિફ પર સીધી બિલ બચત, GERC નેટ મીટરિંગ અને ટેક્સ ડેપ્રિસિએશનનો લાભ મળે છે.',
-            },
-          ]
-        : meta.lang === 'hi'
+    const builtInFaqs =
+      meta.pageKey === 'home' || meta.pageKey === 'subsidy-patan'
+        ? meta.lang === 'gu'
           ? [
               {
-                q: 'पाटन (UGVCL) में 2.18 kWp गुजरात सोलर सब्सिडी योजना में ग्राहक को कितना भुगतान करना होता है?',
-                a: 'गुजरात की 2.18 kWp तक की घरेलू टॉप-अप नीति में MNRE बेंचमार्क लागत ₹1,08,100 है। ₹63,240 केंद्रीय सब्सिडी के बाद सामान्य श्रेणी के उपभोक्ता 10% (₹10,810; राज्य टॉप-अप ₹34,050) और SC/ST उपभोक्ता 5% (₹5,405; राज्य टॉप-अप ₹39,455) देते हैं। इसमें 3 वर्ष तक क्षमता बढ़ाने पर रोक रहती है।',
+                q: 'પાટણ (UGVCL) માં 2.18 kWp સોલાર સબસિડી યોજનામાં ગ્રાહકે કેટલા રૂપિયા ભરવાના હોય છે?',
+                a: 'ગુજરાત સરકારની 2.18 kWp સુધીની રહેણાંક ટોપ-અપ યોજના મુજબ MNRE બેન્ચમાર્ક ખર્ચ ₹1,08,100 ગણાય છે. તેમાં ₹63,240 કેન્દ્રીય સબસિડી મળે છે. જનરલ ગ્રાહકે 10% એટલે ₹10,810 (રાજ્ય ટોપ-અપ ₹34,050) અને SC/ST ગ્રાહકે 5% એટલે ₹5,405 (રાજ્ય ટોપ-અપ ₹39,455) ભરવાના થાય છે. આ યોજના લેનાર 3 વર્ષ સુધી ક્ષમતા વધારી શકતા નથી.',
               },
               {
-                q: 'पीएम सूर्य घर योजना में 1 kW, 2 kW और 3 kW पर कितनी केंद्रीय सब्सिडी मिलती है?',
-                a: 'घरेलू रूफटॉप सोलर पर 1 kW के लिए ₹30,000, 2 kW के लिए ₹60,000 और 3 kW या उससे अधिक पर अधिकतम ₹78,000 केंद्रीय सब्सिडी DBT से बैंक खाते में आती है।',
+                q: 'PM સૂર્ય ઘર યોજનામાં 1 kW, 2 kW અને 3 kW પર કેટલી સબસિડી મળે છે?',
+                a: 'PM સૂર્ય ઘર: મફત વીજળી યોજનામાં રહેણાંક છત માટે 1 kW પર ₹30,000, 2 kW પર ₹60,000 અને 3 kW કે તેથી વધુ પર મહત્તમ ₹78,000 કેન્દ્રીય સબસિડી મળે છે. 2.18 kWp થી મોટી સિસ્ટમ પર ગુજરાત સ્ટેટ ટોપ-અપ લાગુ પડતો નથી.',
               },
               {
-                q: 'UGVCL पाटन में सोलर नेट मीटरिंग और सब्सिडी की प्रक्रिया क्या है?',
-                a: 'साइट विज़िट के बाद pmsuryaghar.gov.in पर UGVCL के अंतर्गत आवेदन, DCR पैनल और BIS इन्वर्टर इंस्टॉलेशन, UGVCL निरीक्षण व नेट मीटर स्थापना, और कमिशनिंग रिपोर्ट के बाद DBT सब्सिडी प्राप्त होती है।',
+                q: 'પાટણમાં UGVCL સોલાર નેટ મીટરિંગ માટે કયા દસ્તાવેજો જોઈએ?',
+                a: 'તાજેતરનું UGVCL વીજ બિલ, આધાર કાર્ડ, કેન્સલ ચેક અથવા બેંક પાસબુક (વીજ બિલ, આધાર અને બેંકમાં નામ એકસરખું હોવું જરૂરી), પાસપોર્ટ ફોટો અને પ્રોપર્ટી ટેક્સ બિલ. DCR પેનલ અને BIS ઇન્વર્ટર ફરજિયાત છે.',
+              },
+              {
+                q: 'શું દુકાન અને પાટણ GIDC ફેક્ટરી માટે સરકારી સબસિડી મળે છે?',
+                a: 'ના. PM સૂર્ય ઘર અને 2.18 kWp ગુજરાત ટોપ-અપ ફક્ત રહેણાંક (ઘરેલુ) કનેક્શન માટે છે. દુકાનો અને ફેક્ટરીઓને ઊંચા વ્યાપારી ટેરિફ પર સીધી બિલ બચત, GERC નેટ મીટરિંગ અને ટેક્સ ડેપ્રિસિએશનનો લાભ મળે છે.',
               },
             ]
-          : [
-              {
-                q: 'How much does a customer pay under Gujarat 2.18 kWp rooftop solar top-up in Patan (UGVCL)?',
-                a: 'Under Gujarat residential top-up rules (up to 2.18 kWp), MNRE benchmark cost is ₹1,08,100 with ₹63,240 PM Surya Ghar central subsidy. General category consumers pay 10% (₹10,810; ₹34,050 state top-up) and SC/ST consumers pay 5% (₹5,405; ₹39,455 state top-up). A 3-year capacity expansion restriction applies.',
-              },
-              {
-                q: 'What is the PM Surya Ghar subsidy for 1 kW, 2 kW, and 3 kW home solar in Patan?',
-                a: 'Residential rooftop systems under UGVCL receive ₹30,000 for 1 kW, ₹60,000 for 2 kW, and up to ₹78,000 maximum cap for 3 kW and above via DBT. Systems above 2.18 kWp receive central subsidy only.',
-              },
-              {
-                q: 'What is the UGVCL net metering and installation process in Patan?',
-                a: '1) Site inspection and UGVCL bill review, 2) Online application on pmsuryaghar.gov.in with matching Aadhaar/UGVCL/bank names, 3) Installation using DCR panels and BIS inverter by an empanelled vendor, 4) UGVCL inspection and bi-directional net meter, 5) Direct Bank Transfer subsidy release.',
-              },
-              {
-                q: 'Do shops and factories in Patan GIDC get PM Surya Ghar subsidy?',
-                a: 'No. PM Surya Ghar and 2.18 kWp Gujarat state top-up are for residential homes only. Shops and factories save directly against higher commercial tariffs via GERC net metering and eligible business depreciation.',
-              },
-            ];
+          : meta.lang === 'hi'
+            ? [
+                {
+                  q: 'पाटन (UGVCL) में 2.18 kWp गुजरात सोलर सब्सिडी योजना में ग्राहक को कितना भुगतान करना होता है?',
+                  a: 'गुजरात की 2.18 kWp तक की घरेलू टॉप-अप नीति में MNRE बेंचमार्क लागत ₹1,08,100 है। ₹63,240 केंद्रीय सब्सिडी के बाद सामान्य श्रेणी के उपभोक्ता 10% (₹10,810; राज्य टॉप-अप ₹34,050) और SC/ST उपभोक्ता 5% (₹5,405; राज्य टॉप-अप ₹39,455) देते हैं। इसमें 3 वर्ष तक क्षमता बढ़ाने पर रोक रहती है।',
+                },
+                {
+                  q: 'पीएम सूर्य घर योजना में 1 kW, 2 kW और 3 kW पर कितनी केंद्रीय सब्सिडी मिलती है?',
+                  a: 'घरेलू रूफटॉप सोलर पर 1 kW के लिए ₹30,000, 2 kW के लिए ₹60,000 और 3 kW या उससे अधिक पर अधिकतम ₹78,000 केंद्रीय सब्सिडी DBT से बैंक खाते में आती है।',
+                },
+                {
+                  q: 'UGVCL पाटन में सोलर नेट मीटरिंग और सब्सिडी की प्रक्रिया क्या है?',
+                  a: 'साइट विज़िट के बाद pmsuryaghar.gov.in पर UGVCL के अंतर्गत आवेदन, DCR पैनल और BIS इन्वर्टर इंस्टॉलेशन, UGVCL निरीक्षण व नेट मीटर स्थापना, और कमिशनिंग रिपोर्ट के बाद DBT सब्सिडी प्राप्त होती है।',
+                },
+              ]
+            : [
+                {
+                  q: 'How much does a customer pay under Gujarat 2.18 kWp rooftop solar top-up in Patan (UGVCL)?',
+                  a: 'Under Gujarat residential top-up rules (up to 2.18 kWp), MNRE benchmark cost is ₹1,08,100 with ₹63,240 PM Surya Ghar central subsidy. General category consumers pay 10% (₹10,810; ₹34,050 state top-up) and SC/ST consumers pay 5% (₹5,405; ₹39,455 state top-up). A 3-year capacity expansion restriction applies.',
+                },
+                {
+                  q: 'What is the PM Surya Ghar subsidy for 1 kW, 2 kW, and 3 kW home solar in Patan?',
+                  a: 'Residential rooftop systems under UGVCL receive ₹30,000 for 1 kW, ₹60,000 for 2 kW, and up to ₹78,000 maximum cap for 3 kW and above via DBT. Systems above 2.18 kWp receive central subsidy only.',
+                },
+                {
+                  q: 'What is the UGVCL net metering and installation process in Patan?',
+                  a: '1) Site inspection and UGVCL bill review, 2) Online application on pmsuryaghar.gov.in with matching Aadhaar/UGVCL/bank names, 3) Installation using DCR panels and BIS inverter by an empanelled vendor, 4) UGVCL inspection and bi-directional net meter, 5) Direct Bank Transfer subsidy release.',
+                },
+                {
+                  q: 'Do shops and factories in Patan GIDC get PM Surya Ghar subsidy?',
+                  a: 'No. PM Surya Ghar and 2.18 kWp Gujarat state top-up are for residential homes only. Shops and factories save directly against higher commercial tariffs via GERC net metering and eligible business depreciation.',
+                },
+              ]
+        : [];
 
-    blocks.push({
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: faqEntities.map((item) => ({
-        '@type': 'Question',
-        name: item.q,
-        acceptedAnswer: { '@type': 'Answer', text: item.a },
-      })),
-    });
+    const combinedFaqs = [...builtInFaqs, ...(meta.customFaqItems || [])];
+    if (combinedFaqs.length > 0) {
+      blocks.push({
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: combinedFaqs.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: { '@type': 'Answer', text: item.a },
+        })),
+      });
+    }
   }
 
   return blocks
@@ -392,6 +358,17 @@ export function buildSeoHeadMarkup(baseUrl: string, pathname: string): { lang: S
   const fullUrl = `${cleanBase}${meta.canonicalPath}`;
   const ogImage = `${cleanBase}/assets/aistudio/og-image_e3ca4065.png`;
 
+  if (meta.isAdmin) {
+    return {
+      lang: 'en',
+      headHtml: [
+        `<title>${escapeHtml(meta.title)}</title>`,
+        `<meta name="description" content="${escapeHtml(meta.description)}" />`,
+        `<meta name="robots" content="noindex, nofollow" />`,
+      ].join('\n    '),
+    };
+  }
+
   const slugSuffix = meta.pageKey === 'home' ? '' : `/${meta.pageKey}`;
   const hreflangTags = [
     `<link rel="alternate" hreflang="gu-IN" href="${escapeHtml(cleanBase)}/gu${slugSuffix}" />`,
@@ -403,6 +380,7 @@ export function buildSeoHeadMarkup(baseUrl: string, pathname: string): { lang: S
   const headHtml = [
     `<title>${escapeHtml(meta.title)}</title>`,
     `<meta name="description" content="${escapeHtml(meta.description)}" />`,
+    meta.keywords ? `<meta name="keywords" content="${escapeHtml(meta.keywords)}" />` : '',
     `<meta name="robots" content="${escapeHtml(meta.robots)}" />`,
     `<link rel="canonical" href="${escapeHtml(fullUrl)}" />`,
     hreflangTags,
@@ -427,29 +405,40 @@ export function buildSeoHeadMarkup(baseUrl: string, pathname: string): { lang: S
 
 export function buildSitemapXml(baseUrl: string): string {
   const cleanBase = baseUrl.replace(/\/$/, '');
-  const lastmod = '2026-11-30';
-  const pages: Array<{ slug: string; priority: string; changefreq: string }> = [
-    { slug: '', priority: '1.0', changefreq: 'weekly' },
-    { slug: '/subsidy-patan', priority: '0.95', changefreq: 'weekly' },
-    { slug: '/calculator', priority: '0.9', changefreq: 'monthly' },
-    { slug: '/projects', priority: '0.85', changefreq: 'monthly' },
-    { slug: '/privacy-policy', priority: '0.4', changefreq: 'yearly' },
-  ];
-
+  const state = getPublicCmsState();
   const entries: string[] = [];
-  for (const page of pages) {
+
+  for (const page of state.pages) {
+    if (!page.published) continue;
+    const slug = page.slug === 'home' ? '' : `/${page.slug}`;
+    const lastmod = (page.updatedAt || '2026-12-01').slice(0, 10);
+    const basePriority =
+      page.slug === 'home'
+        ? 1.0
+        : page.slug === 'subsidy-patan'
+          ? 0.95
+          : page.slug === 'calculator'
+            ? 0.9
+            : page.slug === 'projects'
+              ? 0.85
+              : page.slug === 'privacy-policy'
+                ? 0.4
+                : 0.8;
+    const changefreq = page.slug === 'privacy-policy' ? 'yearly' : 'weekly';
+
     const alternates = `
-    <xhtml:link rel="alternate" hreflang="gu-IN" href="${cleanBase}/gu${page.slug}" />
-    <xhtml:link rel="alternate" hreflang="en-IN" href="${cleanBase}/en${page.slug}" />
-    <xhtml:link rel="alternate" hreflang="hi-IN" href="${cleanBase}/hi${page.slug}" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="${cleanBase}/gu${page.slug}" />`;
+    <xhtml:link rel="alternate" hreflang="gu-IN" href="${escapeHtml(cleanBase)}/gu${escapeHtml(slug)}" />
+    <xhtml:link rel="alternate" hreflang="en-IN" href="${escapeHtml(cleanBase)}/en${escapeHtml(slug)}" />
+    <xhtml:link rel="alternate" hreflang="hi-IN" href="${escapeHtml(cleanBase)}/hi${escapeHtml(slug)}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeHtml(cleanBase)}/gu${escapeHtml(slug)}" />`;
 
     for (const lang of ['gu', 'en', 'hi'] as const) {
+      if (page.seo?.[lang]?.robots === 'noindex, nofollow') continue;
       entries.push(`  <url>
-    <loc>${cleanBase}/${lang}${page.slug}</loc>
-    <lastmod>${lastmod}</lastmod>
-    <changefreq>${page.changefreq}</changefreq>
-    <priority>${lang === 'gu' ? page.priority : (Math.max(0.4, Number(page.priority) - 0.05)).toFixed(2)}</priority>${alternates}
+    <loc>${escapeHtml(cleanBase)}/${lang}${escapeHtml(slug)}</loc>
+    <lastmod>${escapeHtml(lastmod)}</lastmod>
+    <changefreq>${changefreq}</changefreq>
+    <priority>${lang === 'gu' ? basePriority.toFixed(2) : Math.max(0.4, basePriority - 0.05).toFixed(2)}</priority>${alternates}
   </url>`);
     }
   }

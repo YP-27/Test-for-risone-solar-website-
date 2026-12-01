@@ -8,9 +8,16 @@ interface HomePageProps {
   lang: Lang;
   onNavigate: (path: string) => void;
   onOpenEnquiry: (prefill?: { projectType?: string }) => void;
+  hiddenSections?: string[];
 }
 
-export const HomePage: React.FC<HomePageProps> = ({ lang, onNavigate, onOpenEnquiry }) => {
+export const HomePage: React.FC<HomePageProps> = ({
+  lang,
+  onNavigate,
+  onOpenEnquiry,
+  hiddenSections = [],
+}) => {
+  const isVisible = (id: string) => !hiddenSections.includes(id);
   const solutionImages = {
     residential: SITE_CONFIG.assets.residentialPhoto,
     commercial: SITE_CONFIG.assets.commercialPhoto,
@@ -90,6 +97,7 @@ export const HomePage: React.FC<HomePageProps> = ({ lang, onNavigate, onOpenEnqu
   return (
     <div>
       {/* 1. HERO (Exact Designer Layout) */}
+      {isVisible('hero') && (
       <section className="hero">
         <div className="hero-overlay" />
         <div className="container hero-content">
@@ -142,8 +150,10 @@ export const HomePage: React.FC<HomePageProps> = ({ lang, onNavigate, onOpenEnqu
           </div>
         </div>
       </section>
+      )}
 
       {/* 2. STATS BAR */}
+      {isVisible('stats') && (
       <section className="stats-section">
         <div className="container stats-grid">
           {SITE_CONFIG.stats.map((stat) => (
@@ -154,8 +164,10 @@ export const HomePage: React.FC<HomePageProps> = ({ lang, onNavigate, onOpenEnqu
           ))}
         </div>
       </section>
+      )}
 
       {/* 3. ABOUT SECTION */}
+      {isVisible('about') && (
       <section className="section" id="about">
         <div className="container about-grid">
           <div className="about-image">
@@ -216,8 +228,10 @@ export const HomePage: React.FC<HomePageProps> = ({ lang, onNavigate, onOpenEnqu
           </div>
         </div>
       </section>
+      )}
 
       {/* 4. SERVICES / SOLUTIONS */}
+      {isVisible('services') && (
       <section className="section light-section" id="services">
         <div className="container">
           <div className="section-heading">
@@ -273,8 +287,10 @@ export const HomePage: React.FC<HomePageProps> = ({ lang, onNavigate, onOpenEnqu
           </div>
         </div>
       </section>
+      )}
 
       {/* 5. CALCULATOR & 2.18 kWp PATAN SUBSIDY BANNER */}
+      {isVisible('subsidy-banner') && (
       <section className="calculator-banner">
         <div className="container banner-content">
           <div>
@@ -318,8 +334,10 @@ export const HomePage: React.FC<HomePageProps> = ({ lang, onNavigate, onOpenEnqu
           />
         </div>
       </section>
+      )}
 
       {/* 6. 4-STEP PROCESS SECTION */}
+      {isVisible('process') && (
       <section className="section process-section">
         <div className="container">
           <div className="section-heading">
@@ -344,8 +362,10 @@ export const HomePage: React.FC<HomePageProps> = ({ lang, onNavigate, onOpenEnqu
           </div>
         </div>
       </section>
+      )}
 
       {/* 7. WHY RISEION SOLAR + SERVICE AREAS (LOCAL SEO) */}
+      {isVisible('why-riseion') && (
       <section className="section">
         <div className="container">
           <div className="section-heading">
@@ -402,8 +422,10 @@ export const HomePage: React.FC<HomePageProps> = ({ lang, onNavigate, onOpenEnqu
           </div>
         </div>
       </section>
+      )}
 
       {/* 8. CUSTOMER REVIEWS */}
+      {isVisible('reviews') && (
       <section className="section light-section">
         <div className="container">
           <div className="section-heading">
@@ -447,8 +469,10 @@ export const HomePage: React.FC<HomePageProps> = ({ lang, onNavigate, onOpenEnqu
           </div>
         </div>
       </section>
+      )}
 
       {/* 9. FAQ ACCORDION (AEO / Voice Search) */}
+      {isVisible('faq') && (
       <section className="section faq-section" id="faq">
         <div className="container">
           <div className="section-heading">
@@ -483,6 +507,7 @@ export const HomePage: React.FC<HomePageProps> = ({ lang, onNavigate, onOpenEnqu
           </p>
         </div>
       </section>
+      )}
     </div>
   );
 };

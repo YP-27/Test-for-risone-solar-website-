@@ -1,16 +1,25 @@
 import { useCallback, useEffect, useState } from 'react';
-import { SiteLayout, type PageSlug } from './components/NavbarFooter';
+import { SiteLayout, buildPath, type PageSlug } from './components/NavbarFooter';
 import { EnquiryModal, type EnquiryPrefill } from './components/EnquiryModal';
+import { CmsSectionRenderer } from './components/CmsSectionRenderer';
 import { HomePage } from './pages/HomePage';
 import { SubsidyGuidePage } from './pages/SubsidyGuidePage';
 import { CalculatorPage } from './pages/CalculatorPage';
 import { ProjectsPage } from './pages/ProjectsPage';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
-import type { Lang } from './config/siteConfig';
+import { CustomCmsPage } from './pages/CustomCmsPage';
+import { AdminConsolePage } from './pages/AdminConsolePage';
+import {
+  createDefaultCmsState,
+  type CmsPage,
+  type CmsState,
+  type Lang,
+} from './types/cms';
 
 interface ParsedRoute {
   lang: Lang;
   page: PageSlug;
+  isAdmin: boolean;
 }
 
 function parseClientPath(pathname: string): ParsedRoute {
@@ -21,6 +30,11 @@ function parseClientPath(pathname: string): ParsedRoute {
   }
   const clean = stripped.replace(/\/+$/, '') || '/';
   const parts = clean.split('/').filter(Boolean);
+
+  if (parts[0]?.toLowerCase() === 'admin') {
+    return { lang: 'en', page: 'admin', isAdmin: true };
+  }
+
   let lang: Lang = 'gu';
   let rest = parts;
 
@@ -29,121 +43,87 @@ function parseClientPath(pathname: string): ParsedRoute {
     rest = parts.slice(1);
   }
 
-  const slug = rest[0] || '';
+  const rawSlug = (rest[0] || '').toLowerCase();
   let page: PageSlug = 'home';
-  if (slug === 'subsidy-patan') page = 'subsidy-patan';
-  else if (slug === 'calculator' || slug === 'calculation.html') page = 'calculator';
-  else if (slug === 'projects' || slug === 'projects.html') page = 'projects';
-  else if (slug === 'privacy-policy') page = 'privacy-policy';
+  if (!rawSlug || rawSlug === 'index.html') page = 'home';
+  else if (rawSlug === 'calculation.html') page = 'calculator';
+  else if (rawSlug === 'projects.html') page = 'projects';
+  else page = rawSlug;
 
-  return { lang, page };
+  return { lang, page, isAdmin: false };
+}
+
+function upsertMetaTag(name: string, content: string): void {
+  let tag = document.querySelector(`meta[name="${name}"]`);
+  if (!content) {
+    if (tag) tag.remove();
+    return;
+  }
+  if (!tag) {
+    tag = document.createElement('meta');
+    tag.setAttribute('name', name);
+    document.head.appendChild(tag);
+  }
+  tag.setAttribute('content', content);
 }
 
 export default function App() {
   const [route, setRoute] = useState<ParsedRoute>(() => parseClientPath(window.location.pathname));
+  const [cmsState, setCmsState] = useState<CmsState>(() => createDefaultCmsState());
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [enquiryPrefill, setEnquiryPrefill] = useState<EnquiryPrefill | undefined>(undefined);
 
+  // Hydrate live CMS pages, sections, and SEO from Express backend (falls back gracefully on static hosting)
   useEffect(() => {
-    document.documentElement.lang = route.lang;
-    const meta: Record<PageSlug, Record<Lang, { title: string; description: string }>> = {
-      home: {
-        gu: {
-          title: 'પાટણમાં સોલાર પેનલ અને સબસિડી | Riseion Solar',
-          description:
-            'પાટણ અને ઉત્તર ગુજરાત (UGVCL) માં ઘર, દુકાન અને ફેક્ટરી માટે રૂફટોપ સોલાર. 2.18 kWp ટોપ-અપ અને PM સૂર્ય ઘર સબસિડી સહાય.',
-        },
-        en: {
-          title: 'Solar Panel Installation in Patan, Gujarat | Riseion Solar',
-          description:
-            'Rooftop solar for homes, shops & factories in Patan & North Gujarat (UGVCL). Get 2.18 kWp top-up & PM Surya Ghar subsidy support by Riseion Solar.',
-        },
-        hi: {
-          title: 'पाटन में सोलर पैनल और सब्सिडी | Riseion Solar',
-          description:
-            'पाटन और उत्तर गुजरात (UGVCL) में घर, दुकान व फैक्ट्री के लिए रूफटॉप सोलर। 2.18 kWp टॉप-अप और पीएम सूर्य घर सब्सिडी सहायता।',
-        },
-      },
-      'subsidy-patan': {
-        gu: {
-          title: 'પાટણ UGVCL સોલાર સબસિડી 2026: 2.18 kWp ગાઇડ | Riseion',
-          description:
-            'પાટણ (UGVCL) માં 2.18 kWp ગુજરાત ટોપ-અપ (₹10,810 જનરલ / ₹5,405 SC-ST) અને PM સૂર્ય ઘર ₹78,000 સબસિડી નિયમો અને દસ્તાવેજો.',
-        },
-        en: {
-          title: 'Patan UGVCL Solar Subsidy 2026: 2.18 kWp | Riseion Solar',
-          description:
-            'Verified Gujarat 2.18 kWp state top-up (₹10,810 General / ₹5,405 SC-ST) vs PM Surya Ghar ₹78,000 subsidy, UGVCL net metering steps & documents.',
-        },
-        hi: {
-          title: 'पाटन UGVCL सोलर सब्सिडी 2026: 2.18 kWp | Riseion Solar',
-          description:
-            'पाटन (UGVCL) में 2.18 kWp गुजरात टॉप-अप (₹10,810 सामान्य / ₹5,405 SC-ST) और पीएम सूर्य घर ₹78,000 सब्सिडी के नियम व दस्तावेज़।',
-        },
-      },
-      calculator: {
-        gu: {
-          title: 'પાટણ સોલાર કેલ્ક્યુલેટર: 2.18 kWp બચત | Riseion Solar',
-          description:
-            'તમારા UGVCL વીજ બિલ પરથી જરૂરી સોલાર kW, પેનલ સંખ્યા, માસિક બચત અને 2.18 kWp કે PM સૂર્ય ઘર સબસિડીની ગણતરી કરો.',
-        },
-        en: {
-          title: 'Patan UGVCL Solar & 2.18 kWp Calculator | Riseion Solar',
-          description:
-            'Calculate rooftop solar kW size, panel count, monthly savings, PM Surya Ghar subsidy & Gujarat 2.18 kWp top-up for UGVCL homes, shops & factories.',
-        },
-        hi: {
-          title: 'पाटन सोलर कैलकुलेटर: 2.18 kWp बचत | Riseion Solar',
-          description:
-            'अपने UGVCL बिजली बिल या यूनिट से सही सोलर kW, पैनल संख्या, मासिक बचत और 2.18 kWp या पीएम सूर्य घर सब्सिडी का अनुमान लगाएं।',
-        },
-      },
-      projects: {
-        gu: {
-          title: 'પાટણ અને ઉત્તર ગુજરાત સોલાર પ્રોજેક્ટ્સ | Riseion Solar',
-          description:
-            'પાટણ, સિદ્ધપુર, ચાણસ્મા, રાધનપુર અને પાટણ GIDC માં ઘર, દુકાન અને ફેક્ટરી સોલાર પ્રોજેક્ટ્સ તથા 4-પગલાંની UGVCL પ્રક્રિયા.',
-        },
-        en: {
-          title: 'Solar Projects in Patan & North Gujarat | Riseion Solar',
-          description:
-            'Explore home, shop & Patan GIDC factory rooftop solar projects across Patan, Siddhpur, Chanasma & North Gujarat with our 4-step UGVCL workflow.',
-        },
-        hi: {
-          title: 'पाटन और उत्तर गुजरात सोलर प्रोजेक्ट्स | Riseion Solar',
-          description:
-            'पाटन, सिद्धपुर, चाणस्मा, राधनपुर और पाटन GIDC में घर, दुकान व फैक्ट्री सोलर प्रोजेक्ट्स और हमारी 4-चरण UGVCL प्रक्रिया देखें।',
-        },
-      },
-      'privacy-policy': {
-        gu: {
-          title: 'પ્રાઇવસી પોલિસી (Privacy Policy) | Riseion Solar પાટણ',
-          description:
-            'Riseion Solar (Riseion Technologies, પાટણ) વેબસાઇટ ફોર્મ, સોલાર કેલ્ક્યુલેટર અને Meta Lead Ads માટે ગ્રાહક ડેટા સુરક્ષા નીતિ.',
-        },
-        en: {
-          title: 'Privacy Policy | Riseion Solar Patan, Gujarat',
-          description:
-            'Official Privacy Policy of Riseion Solar (Riseion Technologies, Patan) covering website enquiry forms, solar calculator, WhatsApp & Meta Lead Ads.',
-        },
-        hi: {
-          title: 'प्राइवेसी पॉलिसी (Privacy Policy) | Riseion Solar पाटन',
-          description:
-            'Riseion Solar (Riseion Technologies, पाटन) वेबसाइट पूछताछ फॉर्म, सोलर कैलकुलेटर और Meta Lead Ads के लिए गोपनीयता नीति।',
-        },
-      },
+    let active = true;
+    (async () => {
+      try {
+        const res = await fetch('/api/cms');
+        const ct = res.headers.get('content-type') || '';
+        if (!res.ok || !ct.includes('application/json')) return;
+        const data = (await res.json()) as CmsState;
+        if (active && Array.isArray(data?.pages) && data.pages.length > 0) {
+          setCmsState(data);
+        }
+      } catch {
+        // Static-host fallback: keep built-in default pages
+      }
+    })();
+    return () => {
+      active = false;
     };
+  }, []);
 
-    const current = meta[route.page][route.lang];
-    document.title = current.title;
-    let descTag = document.querySelector('meta[name="description"]');
-    if (!descTag) {
-      descTag = document.createElement('meta');
-      descTag.setAttribute('name', 'description');
-      document.head.appendChild(descTag);
+  const activeCmsPage: CmsPage | undefined = route.isAdmin
+    ? undefined
+    : cmsState.pages.find((p) => p.published && p.slug === route.page) ||
+      cmsState.pages.find((p) => p.slug === 'home');
+
+  // Sync document.title, meta description, meta keywords, and robots dynamically on every route
+  useEffect(() => {
+    if (route.isAdmin) {
+      document.documentElement.lang = 'en';
+      document.title = 'Admin Console | Riseion Solar CMS';
+      upsertMetaTag('description', 'Content, pages, sections, and SEO management console for Riseion Solar.');
+      upsertMetaTag('keywords', '');
+      upsertMetaTag('robots', 'noindex, nofollow');
+      return;
     }
-    descTag.setAttribute('content', current.description);
-  }, [route.lang, route.page]);
+
+    document.documentElement.lang = route.lang;
+    const seo = activeCmsPage?.seo?.[route.lang];
+    if (seo) {
+      document.title = seo.title;
+      upsertMetaTag('description', seo.description);
+      upsertMetaTag('keywords', seo.keywords || '');
+      upsertMetaTag(
+        'robots',
+        seo.robots === 'noindex, nofollow'
+          ? 'noindex, nofollow'
+          : 'index, follow, max-snippet:-1, max-image-preview:large'
+      );
+    }
+  }, [route.isAdmin, route.lang, activeCmsPage]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -154,10 +134,13 @@ export default function App() {
   }, []);
 
   const navigate = useCallback((path: string) => {
-    if (window.location.pathname !== path) {
-      window.history.pushState({}, '', path);
+    const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+    const fullPath =
+      base && !path.toLowerCase().startsWith(base.toLowerCase()) ? `${base}${path.startsWith('/') ? path : `/${path}`}` : path;
+    if (window.location.pathname !== fullPath) {
+      window.history.pushState({}, '', fullPath);
     }
-    setRoute(parseClientPath(path));
+    setRoute(parseClientPath(fullPath));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
@@ -166,33 +149,104 @@ export default function App() {
     setEnquiryOpen(true);
   }, []);
 
+  // Dedicated full-viewport Admin Studio outside the public header/footer
+  if (route.isAdmin) {
+    return (
+      <AdminConsolePage
+        onNavigate={navigate}
+        onCmsUpdated={(next) => setCmsState(next)}
+      />
+    );
+  }
+
+  const matchedPublishedPage = cmsState.pages.find((p) => p.published && p.slug === route.page);
+  const resolvedSlug = matchedPublishedPage ? matchedPublishedPage.slug : 'home';
+  const resolvedPage = matchedPublishedPage || cmsState.pages.find((p) => p.slug === 'home');
+  const hiddenSections = resolvedPage?.hiddenBuiltInSections || [];
+  const beforeSections = (resolvedPage?.sections || []).filter((s) => s.visible && s.placement === 'before');
+  const afterSections = (resolvedPage?.sections || []).filter((s) => s.visible && s.placement !== 'before');
+
   return (
     <SiteLayout
       lang={route.lang}
-      page={route.page}
+      page={resolvedSlug}
+      cmsPages={cmsState.pages}
       onNavigate={navigate}
       onOpenEnquiry={openEnquiry}
     >
-      {route.page === 'home' && (
-        <HomePage lang={route.lang} onNavigate={navigate} onOpenEnquiry={openEnquiry} />
+      {/* Custom page created from the Admin Console */}
+      {resolvedPage && !resolvedPage.isBuiltIn ? (
+        <CustomCmsPage
+          page={resolvedPage}
+          lang={route.lang}
+          onNavigate={navigate}
+          onOpenEnquiry={openEnquiry}
+        />
+      ) : (
+        <>
+          {beforeSections.length > 0 && (
+            <CmsSectionRenderer
+              sections={beforeSections}
+              lang={route.lang}
+              onNavigate={navigate}
+              onOpenEnquiry={openEnquiry}
+            />
+          )}
+
+          {resolvedSlug === 'home' && (
+            <HomePage
+              lang={route.lang}
+              onNavigate={navigate}
+              onOpenEnquiry={openEnquiry}
+              hiddenSections={hiddenSections}
+            />
+          )}
+          {resolvedSlug === 'subsidy-patan' && (
+            <SubsidyGuidePage
+              lang={route.lang}
+              onNavigate={navigate}
+              onOpenEnquiry={openEnquiry}
+              hiddenSections={hiddenSections}
+            />
+          )}
+          {resolvedSlug === 'calculator' && (
+            <CalculatorPage
+              lang={route.lang}
+              onOpenEnquiry={openEnquiry}
+              hiddenSections={hiddenSections}
+            />
+          )}
+          {resolvedSlug === 'projects' && (
+            <ProjectsPage
+              lang={route.lang}
+              onOpenEnquiry={openEnquiry}
+              hiddenSections={hiddenSections}
+            />
+          )}
+          {resolvedSlug === 'privacy-policy' && (
+            <PrivacyPolicyPage
+              lang={route.lang}
+              hiddenSections={hiddenSections}
+            />
+          )}
+
+          {afterSections.length > 0 && (
+            <CmsSectionRenderer
+              sections={afterSections}
+              lang={route.lang}
+              onNavigate={navigate}
+              onOpenEnquiry={openEnquiry}
+            />
+          )}
+        </>
       )}
-      {route.page === 'subsidy-patan' && (
-        <SubsidyGuidePage lang={route.lang} onNavigate={navigate} onOpenEnquiry={openEnquiry} />
-      )}
-      {route.page === 'calculator' && (
-        <CalculatorPage lang={route.lang} onOpenEnquiry={openEnquiry} />
-      )}
-      {route.page === 'projects' && (
-        <ProjectsPage lang={route.lang} onOpenEnquiry={openEnquiry} />
-      )}
-      {route.page === 'privacy-policy' && <PrivacyPolicyPage lang={route.lang} />}
 
       <EnquiryModal
         open={enquiryOpen}
         lang={route.lang}
         prefill={enquiryPrefill}
         onClose={() => setEnquiryOpen(false)}
-        onNavigatePrivacy={navigate}
+        onNavigatePrivacy={(p) => navigate(p || buildPath(route.lang, 'privacy-policy'))}
       />
     </SiteLayout>
   );
